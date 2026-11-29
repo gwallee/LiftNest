@@ -1,6 +1,6 @@
-import configJson from "../../site/risers.json";
-import discountsJson from "../../site/discounts.json";
-import type { Discounts, Env, RiserConfig } from "./types";
+import configJson from "../site/risers.json";
+import discountsJson from "../site/discounts.json";
+import type { Ctx, Discounts, Env, RiserConfig } from "./types";
 import { CheckoutError, resolveOrder } from "./riser";
 import { StripeError, stripeRequest } from "./stripe";
 import { createCheckoutSession } from "./checkout";
@@ -16,7 +16,7 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
@@ -69,11 +69,11 @@ export default {
 
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
 
-      return env.ASSETS.fetch(request);
+      return env.ASSETS.fetch(request); // not reached on Pages: the Function only receives /api/* requests
     } catch (e: any) {
       if (e instanceof CheckoutError || e instanceof StripeError) return json({ error: e.message }, e.status);
       console.error(e);
       return json({ error: "Something went wrong" }, 500);
     }
   },
-} satisfies ExportedHandler<Env>;
+};

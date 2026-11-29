@@ -1,15 +1,7 @@
-# Cloudflare Worker that serves the static storefront (site/) and the /api/* routes.
+# Cloudflare Pages project. The static site in site/ is served by Pages; functions/api/[[path]].ts handles /api/*.
 name = "liftr"
-main = "src/index.ts"
+pages_build_output_dir = "site"
 compatibility_date = "2026-11-01"
-
-# Static assets: the storefront is served straight from ../site by Cloudflare's edge.
-# Only /api/* requests reach the Worker code.
-[assets]
-directory = "../site"
-binding = "ASSETS"
-not_found_handling = "404-page"
-run_worker_first = ["/api/*"]
 
 # Orders are written here by the Stripe webhook.
 # Create it once with:  npx wrangler kv namespace create ORDERS
@@ -19,7 +11,7 @@ binding = "ORDERS"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
 [vars]
-# Leave empty to use the request's own origin (works for *.workers.dev and a custom domain).
+# Leave empty to use the request's own origin (works for *.pages.dev and a custom domain).
 SITE_URL = ""
 # "true" enables Stripe Tax (0.5%/txn). Otherwise set STRIPE_TAX_RATE_ID to a Tax Rate object for flat Texas tax, or leave both empty for no tax.
 STRIPE_AUTOMATIC_TAX = "false"
@@ -33,7 +25,7 @@ ADMIN_EMAILS = "bsj0526@gmail.com,djthebest53@gmail.com"
 # Authorized redirect URI: https://<your-domain>/api/auth/callback
 GOOGLE_CLIENT_ID = ""
 
-# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+# Secrets (set with `npx wrangler pages secret put NAME`, never in this file):
 #   STRIPE_SECRET_KEY      sk_live_... or sk_test_...
 #   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint you register
 #   RESEND_API_KEY         optional, for order emails

@@ -1,4 +1,4 @@
-import type { Env } from "./types";
+import type { Ctx, Env } from "./types";
 import { stripeRequest, verifyStripeSignature } from "./stripe";
 import { sendOrderEmail } from "./email";
 import { formatMoney } from "./riser";
@@ -31,7 +31,7 @@ export interface StoredOrder {
 }
 
 /** POST /api/stripe-webhook */
-export async function handleStripeWebhook(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
+export async function handleStripeWebhook(env: Env, request: Request, ctx: Ctx): Promise<Response> {
   const raw = await request.text();
   const ok = await verifyStripeSignature(raw, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET);
   if (!ok) return new Response("Invalid signature", { status: 400 });

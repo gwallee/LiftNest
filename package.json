@@ -1,11 +1,12 @@
 {
-  "name": "liftr-worker",
+  "name": "liftr",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "wrangler pages dev site",
+    "deploy": "wrangler pages deploy site",
+    "build:functions": "wrangler pages functions build --outdir .pages-build",
     "check": "tsc --noEmit",
     "test": "vitest run"
   },

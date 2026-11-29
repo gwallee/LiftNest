@@ -3,13 +3,13 @@
 Liftr is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
 - `site/` — storefront (plain HTML/CSS/JS, no build step). `index.html`: header with a menu, an intro to the risers with the listing photos and a Configure button, then the configurator (pocket size with a fit finder, lift height, quantity), an order table and a sticky checkout bar. `colored.html`: the same with a color step. `admin.html`: order list for admin accounts. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
-- `worker/` — Cloudflare Worker that serves `site/` and the `/api/*` routes: Stripe Checkout sessions, the Stripe webhook that records orders, and the public catalog/discount endpoints.
+- `functions/api/[[path]].ts` — a Cloudflare Pages Function that handles every `/api/*` route using the code in `src/`: Stripe Checkout sessions, the Stripe webhook that records orders, sign-in, the admin API and the public config endpoint.
 
 **What it connects to**
 
 | Service | Used for | Cost |
 | --- | --- | --- |
-| [Cloudflare Workers](https://workers.cloudflare.com) + static assets + KV | Hosting the site, the API, and the order log | Free tier (100k requests/day) |
+| [Cloudflare Pages](https://pages.cloudflare.com) + Pages Functions + KV | Hosting the site, the API, and the order log | Free tier (100k Function requests/day) |
 | [Stripe Checkout](https://stripe.com/payments/checkout) | Payment page, cards, Apple Pay, Google Pay, promo codes, coupons, receipts | 2.9% + 30¢ per sale, no monthly fee |
 | [Resend](https://resend.com) (optional) | Email you when an order comes in | Free tier (3,000/month) |
 | Google Sign-In (optional) | The Sign in item in the menu; admin accounts get the Orders page | Free |
@@ -22,10 +22,9 @@ Prices are read only from `site/risers.json` on the server. Anything the browser
 ## Run it locally
 
 ```bash
-cd worker
 npm install
 cp .dev.vars.example .dev.vars   # put a Stripe *test* key in it
-npm run dev                      # http://localhost:8787
+npm run dev                      # http://localhost:8788
 ```
 
 `npm test` runs the pricing, discount, and webhook-signature tests. `npm run check` typechecks.
@@ -33,28 +32,28 @@ npm run dev                      # http://localhost:8787
 ## Deploy (first time, about 30 minutes)
 
 1. **Stripe.** Create an account at stripe.com, add the business details and bank account. In *Settings → Payment methods* turn on Apple Pay and Google Pay. Copy the secret key from *Developers → API keys*.
-2. **Cloudflare.** `npx wrangler login`, then create the order store and paste its id into `worker/wrangler.toml`:
+2. **Cloudflare.** `npx wrangler login`, then create the order store and paste its id into `wrangler.toml`:
    ```bash
-   cd worker
    npx wrangler kv namespace create ORDERS
    ```
+   Create the Pages project once with `npx wrangler pages project create liftr` (or connect the GitHub repo in the Cloudflare dashboard under *Workers & Pages → Create → Pages*, build command empty, build output directory `site`; every push to `main` then deploys).
 3. **Secrets.**
    ```bash
-   npx wrangler secret put STRIPE_SECRET_KEY
-   npx wrangler secret put STRIPE_WEBHOOK_SECRET   # after step 5; put a placeholder for now
-   npx wrangler secret put RESEND_API_KEY          # optional
+   npx wrangler pages secret put STRIPE_SECRET_KEY
+   npx wrangler pages secret put STRIPE_WEBHOOK_SECRET   # after step 5; put a placeholder for now
+   npx wrangler pages secret put RESEND_API_KEY          # optional
    ```
-   Set `ORDER_EMAIL_TO` / `ORDER_EMAIL_FROM` in `wrangler.toml` if you want order emails.
-4. **Deploy.** `npm run deploy` prints the `liftr.<account>.workers.dev` URL. The site and API are live there.
+   Set `ORDER_EMAIL_TO` / `ORDER_EMAIL_FROM` in `wrangler.toml` if you want order emails. (With Git-connected deploys, secrets and the KV binding can also be set in the Pages project's *Settings → Variables and Secrets* / *Bindings*.)
+4. **Deploy.** `npm run deploy` prints the `liftr.pages.dev` URL. The site and API are live there.
 5. **Webhook.** In Stripe *Developers → Webhooks* add an endpoint `https://<your-url>/api/stripe-webhook` for the event `checkout.session.completed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET` and deploy again.
 6. **Test.** Place a $1 order with a real card, confirm the order appears in KV (*Workers & Pages → KV → ORDERS*) and the email arrives, then refund it in Stripe.
 7. **Sign-in and the Admin page (optional).** In [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services → Credentials → Create credentials → OAuth client ID*, type *Web application*, add `https://<your-url>/api/auth/callback` as an authorized redirect URI. Put the client ID in `GOOGLE_CLIENT_ID` in `wrangler.toml`, then:
    ```bash
-   npx wrangler secret put GOOGLE_CLIENT_SECRET
-   npx wrangler secret put SESSION_SECRET      # any long random string, e.g. openssl rand -hex 32
+   npx wrangler pages secret put GOOGLE_CLIENT_SECRET
+   npx wrangler pages secret put SESSION_SECRET      # any long random string, e.g. openssl rand -hex 32
    ```
    `ADMIN_EMAILS` in `wrangler.toml` lists the Google accounts that see the Admin item and `/admin`. Everyone else can sign in but sees nothing extra. Locally, `AUTH_DEV_EMAIL` in `.dev.vars` skips Google and signs you in as that address.
-8. **Domain (optional).** Buy one at Cloudflare Registrar, then in the Worker's *Settings → Domains & Routes* add it as a custom domain. Nothing in the code changes; URLs are derived from the request origin.
+8. **Domain (optional).** Buy one at Cloudflare Registrar, then in the Pages project's *Custom domains* tab add it. Nothing in the code changes; URLs are derived from the request origin.
 
 ## Day-to-day
 
@@ -68,13 +67,13 @@ Everything is in `site/risers.json`:
 - `shipping`, `product.max_qty_per_line`, `product.max_lines`, `product.notes_max_chars`, `specs`.
 - `product.photos`: the listing photos. Save them into `site/img/photos/` as `risers-1.jpg` … `risers-4.jpg` (see the README in that folder). Missing files are skipped.
 
-Deploy to publish. The Worker and the page read the same file, so the on-page total always matches what Stripe charges.
+Deploy to publish. The Function and the page read the same file, so the on-page total always matches what Stripe charges.
 
 ### Discounts
 Three ways, all free:
 
 1. **Promo codes buyers type in.** Stripe Dashboard → *Products → Coupons* → create a coupon, then *Promotion codes* → create a code (e.g. `WELCOME10`). The code box is already on the Stripe payment page. No deploy needed.
-2. **Automatic sales** (e.g. "20% off every set" for a holiday). Create a percent-off coupon in Stripe, then in `site/discounts.json` set the rule's `stripe_coupon` to its id, `percent_off` to the same number, `active: true`, and optionally `starts` / `ends` dates, `min_qty`, and `code_display` (the code name shown in the summary). With `banner: true` the sale also shows as the orange bar across the top of the site. The order summary shows the discount line and the Worker applies the coupon at checkout. Deploy to publish.
+2. **Automatic sales** (e.g. "20% off every set" for a holiday). Create a percent-off coupon in Stripe, then in `site/discounts.json` set the rule's `stripe_coupon` to its id, `percent_off` to the same number, `active: true`, and optionally `starts` / `ends` dates, `min_qty`, and `code_display` (the code name shown in the summary). With `banner: true` the sale also shows as the orange bar across the top of the site. The order summary shows the discount line and the Function applies the coupon at checkout. Deploy to publish.
 3. **Price changes.** Edit `price_cents` in `site/risers.json`.
 
 Stripe does not allow an automatic coupon and a typed promo code on the same checkout, so when an automatic rule matches, the promo-code box is not shown.

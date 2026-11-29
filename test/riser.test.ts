@@ -3,7 +3,7 @@ import { resolveLine, resolveOrder, unitPrice, pocketForLeg, shippingCents, Chec
 import { automaticDiscount, discountCents, publicRules } from "../src/discounts";
 import { toForm, verifyStripeSignature, hmacSha256Hex } from "../src/stripe";
 import { pendingRecord } from "../src/checkout";
-import cfgJson from "../../site/risers.json";
+import cfgJson from "../site/risers.json";
 import type { DiscountRule, RiserConfig } from "../src/types";
 
 const cfg = cfgJson as unknown as RiserConfig;

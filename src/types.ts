@@ -17,6 +17,9 @@ export interface Env {
   AUTH_DEV_EMAIL?: string;
 }
 
+/** The only part of the execution context the handler uses; Workers and Pages Functions both provide it. */
+export interface Ctx { waitUntil(promise: Promise<unknown>): void }
+
 export interface Finish { id: string; name: string; hex: string; default?: boolean }
 
 export interface RiserConfig {
