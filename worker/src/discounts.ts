@@ -1,24 +1,27 @@
-import type { DiscountRule, ResolvedLine } from "./types";
+import type { DiscountRule, ResolvedOrder } from "./types";
 
-/** Return the first active rule whose conditions the line meets, or null. */
-export function automaticDiscount(rules: DiscountRule[], line: ResolvedLine, now: Date = new Date()): DiscountRule | null {
+const usable = (r: DiscountRule, now: Date) =>
+  r.active && !!r.stripe_coupon && !r.stripe_coupon.startsWith("REPLACE") && !(r.starts && now < new Date(r.starts)) && !(r.ends && now > new Date(r.ends));
+
+/** Return the first active rule whose conditions the order meets, or null. */
+export function automaticDiscount(rules: DiscountRule[], order: ResolvedOrder, now: Date = new Date()): DiscountRule | null {
   for (const rule of rules) {
-    if (!rule.active) continue;
-    if (!rule.stripe_coupon || rule.stripe_coupon.startsWith("REPLACE")) continue;
-    if (rule.starts && now < new Date(rule.starts)) continue;
-    if (rule.ends && now > new Date(rule.ends)) continue;
-    if (rule.skus && rule.skus.length > 0 && !rule.skus.includes(line.product.sku)) continue;
-    if (rule.min_qty !== undefined && line.qty < rule.min_qty) continue;
-    if (rule.min_subtotal_cents !== undefined && line.subtotal_cents < rule.min_subtotal_cents) continue;
+    if (!usable(rule, now)) continue;
+    if (rule.min_qty !== undefined && order.riser_count < rule.min_qty) continue;
+    if (rule.min_subtotal_cents !== undefined && order.subtotal_cents < rule.min_subtotal_cents) continue;
     return rule;
   }
   return null;
 }
 
+/** What the rule takes off a subtotal, for the on-site summary. Stripe computes the real figure. */
+export function discountCents(rule: DiscountRule, subtotal: number): number {
+  if (rule.percent_off) return Math.round((subtotal * rule.percent_off) / 100);
+  if (rule.amount_off_cents) return Math.min(subtotal, rule.amount_off_cents);
+  return 0;
+}
+
 /** Rules safe to show buyers: everything except the coupon id. */
 export function publicRules(rules: DiscountRule[], now: Date = new Date()) {
-  return rules
-    .filter((r) => r.active && !r.stripe_coupon.startsWith("REPLACE"))
-    .filter((r) => !(r.starts && now < new Date(r.starts)) && !(r.ends && now > new Date(r.ends)))
-    .map(({ id, label, skus, min_qty, min_subtotal_cents, ends }) => ({ id, label, skus, min_qty, min_subtotal_cents, ends }));
+  return rules.filter((r) => usable(r, now)).map(({ stripe_coupon, active, starts, ...pub }) => pub);
 }

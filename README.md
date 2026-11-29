@@ -2,7 +2,7 @@
 
 A standalone store for [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders) that takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
-- `site/` — static storefront (plain HTML/CSS/JS, no build step). Products and the riser configurator render from `site/products.json`.
+- `site/` — single-page storefront (plain HTML/CSS/JS, no build step): sale bar, hero, the riser configurator with a live order summary, fit notes, how to measure, FAQ. Everything the configurator offers (riser types, base and height ranges with prices, colors, extras, shipping, limits) comes from `site/risers.json`.
 - `worker/` — Cloudflare Worker that serves `site/` and the `/api/*` routes: Stripe Checkout sessions, the Stripe webhook that records orders, and the public catalog/discount endpoints.
 
 **What it connects to**
@@ -14,7 +14,9 @@ A standalone store for [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGr
 | [Resend](https://resend.com) (optional) | Email you when an order comes in | Free tier (3,000/month) |
 | Etsy | "Shop on Etsy instead" link on each product. Listing/stock sync is a later step (see the handoff doc). | — |
 
-Prices are read only from `site/products.json` on the server. Anything the browser sends about money is ignored.
+Prices are read only from `site/risers.json` on the server. Anything the browser sends about money is ignored.
+
+**How a riser is priced** (per riser, like riserman.com): base-range price + height-range add-on + riser-type add-on + extras. Exact dimensions must sit inside the chosen ranges, tall heights are blocked on narrow bases (`max_height_by_base`), and every color costs the same. Shipping is `base_cents + per_riser_cents × risers`. Buyers can add several sizes to one order.
 
 ## Run it locally
 
@@ -49,20 +51,28 @@ npm run dev                      # http://localhost:8787
 
 ## Day-to-day
 
-### Edit products and the configurator
-Everything buyers can pick is in `site/products.json`. Each product has `options`, each option has `values`, and each value can carry a `price_delta_cents`. Add a value and it appears as a chip; give it a delta and the price updates live and is enforced server-side. Set `compare_at_cents` to show a strike-through sale price. Set `quantity` to a number for stocked items (`null` = made to order). Deploy to publish.
+### Edit prices, sizes, colors and extras
+Everything is in `site/risers.json`:
+
+- `base_ranges` / `height_ranges`: one-inch ranges with `price_cents`. Add or remove a range and the tiles follow. The pricing table shipped here is a **placeholder**; set your real numbers before launch.
+- `max_height_by_base`: the tallest height range allowed per base range (`"b0": "h2"` means a 0–1" base can go up to the 2–3" height). Taller tiles show as unavailable.
+- `types` (Standard / Heavy duty) and `extras` (extra stability, wood grain) carry their own add-on prices.
+- `color_groups`: name + hex per color; the swatch is drawn from the hex. All colors are free.
+- `shipping`, `clearance_in`, `default_load_lbs`, `heavy_duty_suggested_above_lbs`, `max_qty_per_line`, `max_lines`, `notes_max_chars`.
+
+Deploy to publish. The Worker and the page read the same file, so the on-page total always matches what Stripe charges.
 
 ### Discounts
 Three ways, all free:
 
 1. **Promo codes buyers type in.** Stripe Dashboard → *Products → Coupons* → create a coupon, then *Promotion codes* → create a code (e.g. `WELCOME10`). The code box is already on the Stripe payment page. No deploy needed.
-2. **Automatic discounts** (e.g. 10% off 2 or more sets). Create a coupon in Stripe, then add a rule to `site/discounts.json` with its coupon id, `min_qty` / `min_subtotal_cents` / `skus` / `starts` / `ends`, and `active: true`. The site shows the rule's label to buyers and the Worker applies the coupon at checkout. Deploy to publish.
-3. **Sale prices.** Set `compare_at_cents` higher than `price_cents` on a product.
+2. **Automatic sales** (e.g. "20% off all risers", like a holiday sale). Create a percent-off coupon in Stripe, then in `site/discounts.json` set the rule's `stripe_coupon` to its id, `percent_off` to the same number, `active: true`, and optionally `starts` / `ends` dates, `min_qty`, and `code_display` (the code name shown in the summary). With `banner: true` the sale also shows as the orange bar across the top of the site. The order summary shows the discount line and the Worker applies the coupon at checkout. Deploy to publish.
+3. **Price changes.** Edit `price_cents` in `site/risers.json`.
 
 Stripe does not allow an automatic coupon and a typed promo code on the same checkout, so when an automatic rule matches, the promo-code box is not shown.
 
 ### Orders
-Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with the configuration, notes, shipping address and totals, and emailed to `ORDER_EMAIL_TO`. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
+Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every size's exact dimensions, load, color, extras and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
 
 ### Sales tax
 `STRIPE_AUTOMATIC_TAX = "true"` turns on Stripe Tax (0.5% per transaction). For a flat Texas rate instead, create a Tax Rate in Stripe and put its id in `STRIPE_TAX_RATE_ID`. Leave both empty for no tax.
@@ -70,7 +80,8 @@ Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>
 ## Still open (from the handoff doc)
 - Domain name
 - Flat Texas tax vs Stripe Tax
-- Real product photos: replace the SVG placeholders in `site/img/`
-- Shipping prices in `products.json` are placeholders ($5.99 / $9.99); set them to real USPS rates
-- Contact email in `products.json`
+- Real pricing table, shipping rates and lead time in `site/risers.json` (placeholders now)
+- Real product photos: the hero is an SVG illustration in `site/img/`; add a color swatch photo grid under step 4 once you have one
+- Contact email in `site/risers.json`
+- Real reviews in the Reviews section (placeholder card now)
 - Etsy listing and stock sync (needs an Etsy Seller App; see the handoff doc)

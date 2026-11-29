@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Furniture risers">
-<rect width="800" height="600" fill="#e9e4da"/>
-<g fill="#2b2b2b">
-<rect x="150" y="330" width="120" height="140" rx="12"/><rect x="340" y="330" width="120" height="140" rx="12"/><rect x="530" y="330" width="120" height="140" rx="12"/>
-<rect x="130" y="300" width="160" height="30" rx="8" opacity=".85"/><rect x="320" y="300" width="160" height="30" rx="8" opacity=".85"/><rect x="510" y="300" width="160" height="30" rx="8" opacity=".85"/>
-</g>
-<text x="400" y="540" font-family="system-ui,sans-serif" font-size="28" text-anchor="middle" fill="#6b665e">Furniture risers — replace with a product photo</text>
-</svg>

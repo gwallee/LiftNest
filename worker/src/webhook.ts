@@ -1,7 +1,22 @@
 import type { Env } from "./types";
 import { stripeRequest, verifyStripeSignature } from "./stripe";
 import { sendOrderEmail } from "./email";
-import { formatMoney } from "./pricing";
+import { formatMoney } from "./riser";
+
+export interface StoredLine {
+  qty: number;
+  unit_cents: number;
+  type: string;
+  base_range: string;
+  height_range: string;
+  width_in: number;
+  depth_in: number;
+  height_in: number;
+  load_lbs: number;
+  color: string;
+  extras: string[];
+  notes: string;
+}
 
 export interface StoredOrder {
   id: string;
@@ -13,16 +28,11 @@ export interface StoredOrder {
   amount_discount: number;
   amount_tax: number;
   currency: string;
-  customer: { name?: string; email?: string };
+  customer: { name?: string; email?: string; phone?: string };
   shipping: { name?: string; address?: Record<string, string | null> };
-  shipping_option?: string;
-  items: { description: string; quantity: number; amount_total: number }[];
-  sku?: string;
-  qty?: string;
-  options?: string;
-  summary?: string;
-  notes?: string;
-  promo_code?: string;
+  lines: StoredLine[];
+  stripe_items: { description: string; quantity: number; amount_total: number }[];
+  auto_discount?: string;
   fulfilled: boolean;
 }
 
@@ -50,13 +60,14 @@ export async function handleStripeWebhook(env: Env, request: Request, ctx: Execu
   const key = `order:${session.id}`;
   if (await env.ORDERS.get(key)) return Response.json({ received: true, duplicate: true });
 
-  // Line items are not embedded in the event payload.
-  let items: StoredOrder["items"] = [];
+  const pending = (await env.ORDERS.get(`pending:${session.id}`, "json")) as { lines?: StoredLine[] } | null;
+
+  let stripe_items: StoredOrder["stripe_items"] = [];
   try {
     const list = await stripeRequest<{ data: any[] }>(env, "GET", `/v1/checkout/sessions/${session.id}/line_items?limit=20`);
-    items = list.data.map((li) => ({ description: li.description, quantity: li.quantity, amount_total: li.amount_total }));
-  } catch (e) {
-    items = [{ description: session.metadata?.summary || "(line items unavailable)", quantity: Number(session.metadata?.qty || 1), amount_total: session.amount_subtotal ?? 0 }];
+    stripe_items = list.data.map((li) => ({ description: li.description, quantity: li.quantity, amount_total: li.amount_total }));
+  } catch {
+    stripe_items = [];
   }
 
   const details = session.collected_information?.shipping_details ?? session.shipping_details ?? {};
@@ -70,24 +81,20 @@ export async function handleStripeWebhook(env: Env, request: Request, ctx: Execu
     amount_discount: session.total_details?.amount_discount ?? 0,
     amount_tax: session.total_details?.amount_tax ?? 0,
     currency: (session.currency ?? "usd").toUpperCase(),
-    customer: { name: session.customer_details?.name ?? undefined, email: session.customer_details?.email ?? undefined },
+    customer: { name: session.customer_details?.name ?? undefined, email: session.customer_details?.email ?? undefined, phone: session.customer_details?.phone ?? undefined },
     shipping: { name: details.name ?? undefined, address: details.address ?? undefined },
-    shipping_option: session.shipping_cost?.shipping_rate ?? undefined,
-    items,
-    sku: session.metadata?.sku,
-    qty: session.metadata?.qty,
-    options: session.metadata?.options,
-    summary: session.metadata?.summary,
-    notes: session.metadata?.notes,
-    promo_code: session.metadata?.auto_discount ?? undefined,
+    lines: pending?.lines ?? [],
+    stripe_items,
+    auto_discount: session.metadata?.auto_discount ?? undefined,
     fulfilled: false,
   };
 
   await env.ORDERS.put(key, JSON.stringify(order));
+  ctx.waitUntil(env.ORDERS.delete(`pending:${session.id}`));
 
   ctx.waitUntil(
     sendOrderEmail(env, {
-      subject: `New order ${formatMoney(order.amount_total, order.currency)} · ${order.summary || order.sku || ""}`.trim(),
+      subject: `New order · ${formatMoney(order.amount_total, order.currency)} · ${order.lines.reduce((a, l) => a + l.qty, 0) || stripe_items.reduce((a, i) => a + i.quantity, 0)} risers`,
       text: renderOrderText(order),
     }).catch((e) => console.error("order email failed", e)),
   );
@@ -97,16 +104,21 @@ export async function handleStripeWebhook(env: Env, request: Request, ctx: Execu
 
 export function renderOrderText(o: StoredOrder): string {
   const addr = o.shipping.address || {};
+  const lineText = o.lines.length
+    ? o.lines.flatMap((l, i) => [
+        `${i + 1}. ${l.qty} × ${l.type} riser, ${l.width_in.toFixed(2)}" × ${l.depth_in.toFixed(2)}" base × ${l.height_in.toFixed(2)}" tall — ${l.color}${l.extras.length ? ", " + l.extras.join(", ") : ""}`,
+        `   ranges ${l.base_range} base / ${l.height_range} height · holds ${l.load_lbs} lbs · ${formatMoney(l.unit_cents, o.currency)} each`,
+        l.notes ? `   notes: ${l.notes}` : "",
+      ])
+    : o.stripe_items.map((i) => `${i.quantity} × ${i.description} — ${formatMoney(i.amount_total, o.currency)}`);
   const lines = [
     `Order ${o.id}`,
     `Placed ${o.created}`,
     "",
-    ...o.items.map((i) => `${i.quantity} × ${i.description} — ${formatMoney(i.amount_total, o.currency)}`),
-    o.summary ? `Configuration: ${o.summary}` : "",
-    o.notes ? `Buyer notes: ${o.notes}` : "",
+    ...lineText,
     "",
     `Subtotal ${formatMoney(o.amount_subtotal, o.currency)}`,
-    o.amount_discount ? `Discount -${formatMoney(o.amount_discount, o.currency)}` : "",
+    o.amount_discount ? `Discount -${formatMoney(o.amount_discount, o.currency)}${o.auto_discount ? ` (${o.auto_discount})` : ""}` : "",
     `Shipping ${formatMoney(o.amount_shipping, o.currency)}`,
     o.amount_tax ? `Tax ${formatMoney(o.amount_tax, o.currency)}` : "",
     `Total ${formatMoney(o.amount_total, o.currency)}`,

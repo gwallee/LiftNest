@@ -1,0 +1,88 @@
+{
+  "updated": "2026-11-29T18:00:00Z",
+  "store": {
+    "name": "World of Great Wonders",
+    "tagline": "Designed with Purpose. Made with Precision.",
+    "etsy_shop_url": "https://www.etsy.com/shop/WorldOfGreatWonders",
+    "contact_email": "hello@example.com",
+    "contact_phone": "",
+    "ships_from": "Texas, USA",
+    "lead_time": "ships in 2–4 business days"
+  },
+  "currency": "USD",
+  "clearance_in": 0.25,
+  "min_short_side_in": 0.5,
+  "max_load_lbs": 2000,
+  "default_load_lbs": 200,
+  "heavy_duty_suggested_above_lbs": 600,
+  "max_qty_per_line": 24,
+  "max_lines": 10,
+  "types": [
+    { "id": "standard", "name": "Standard", "blurb": "Shallow cup under the leg", "price_delta_cents": 0 },
+    { "id": "heavy", "name": "Heavy duty", "blurb": "1\" deep pocket, thicker walls", "price_delta_cents": 150 }
+  ],
+  "base_ranges": [
+    { "id": "b0", "label": "0–1\"", "min_in": 0, "max_in": 1, "price_cents": 200 },
+    { "id": "b1", "label": "1–2\"", "min_in": 1, "max_in": 2, "price_cents": 250 },
+    { "id": "b2", "label": "2–3\"", "min_in": 2, "max_in": 3, "price_cents": 350 },
+    { "id": "b3", "label": "3–4\"", "min_in": 3, "max_in": 4, "price_cents": 500 },
+    { "id": "b4", "label": "4–5\"", "min_in": 4, "max_in": 5, "price_cents": 700 },
+    { "id": "b5", "label": "5–6\"", "min_in": 5, "max_in": 6, "price_cents": 950 },
+    { "id": "b6", "label": "6–7\"", "min_in": 6, "max_in": 7, "price_cents": 1250 }
+  ],
+  "height_ranges": [
+    { "id": "h0", "label": "0–1\"", "min_in": 0, "max_in": 1, "price_cents": 0 },
+    { "id": "h1", "label": "1–2\"", "min_in": 1, "max_in": 2, "price_cents": 50 },
+    { "id": "h2", "label": "2–3\"", "min_in": 2, "max_in": 3, "price_cents": 100 },
+    { "id": "h3", "label": "3–4\"", "min_in": 3, "max_in": 4, "price_cents": 150 },
+    { "id": "h4", "label": "4–5\"", "min_in": 4, "max_in": 5, "price_cents": 250 },
+    { "id": "h5", "label": "5–6\"", "min_in": 5, "max_in": 6, "price_cents": 350 }
+  ],
+  "max_height_by_base": { "b0": "h2", "b1": "h4" },
+  "color_groups": [
+    {
+      "name": "Wood tones",
+      "colors": [
+        { "id": "walnut", "name": "Dark walnut", "hex": "#5a3d2b" },
+        { "id": "hickory", "name": "Hickory", "hex": "#b5733a" },
+        { "id": "cherry", "name": "Cherry", "hex": "#a0432f" },
+        { "id": "oak", "name": "Light oak", "hex": "#c9a97c" },
+        { "id": "ash", "name": "Ash", "hex": "#a9a192" },
+        { "id": "birch", "name": "Birch", "hex": "#ece4d6" }
+      ]
+    },
+    {
+      "name": "Solid colors",
+      "colors": [
+        { "id": "black", "name": "Matte black", "hex": "#1d1c1a" },
+        { "id": "white", "name": "White", "hex": "#f4f2ee" },
+        { "id": "gray", "name": "Slate gray", "hex": "#6a6f75" },
+        { "id": "navy", "name": "Navy", "hex": "#243b5a" },
+        { "id": "forest", "name": "Forest green", "hex": "#2f5d3a" },
+        { "id": "red", "name": "Red", "hex": "#b4432e" }
+      ]
+    },
+    {
+      "name": "Metallics",
+      "colors": [
+        { "id": "gold", "name": "Gold", "hex": "#c9a24a" },
+        { "id": "silver", "name": "Silver", "hex": "#b8bcc2" },
+        { "id": "copper", "name": "Copper", "hex": "#b06b45" },
+        { "id": "rosegold", "name": "Rose gold", "hex": "#c99a8a" }
+      ]
+    }
+  ],
+  "extras": [
+    { "id": "stability", "name": "Extra stability", "blurb": "Thicker walls and a wider lip for tall or top-heavy pieces", "price_cents": 200 },
+    { "id": "woodgrain", "name": "Wood grain texture", "blurb": "Printed grain pattern on the outside faces, any color", "price_cents": 300 }
+  ],
+  "shipping": {
+    "allowed_countries": ["US"],
+    "label": "USPS Ground Advantage with tracking",
+    "base_cents": 500,
+    "per_riser_cents": 100,
+    "min_days": 3,
+    "max_days": 7
+  },
+  "notes_max_chars": 600
+}
