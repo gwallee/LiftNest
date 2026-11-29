@@ -2,7 +2,7 @@
 
 Liftr is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
-- `site/` — single-page storefront (plain HTML/CSS/JS, no build step): sale bar, photo hero, how-it-works strip, the four-step configurator (pocket size with a fit finder, lift height, finish, notes and quantity), an order table, a sticky checkout bar, fit guide, specs and FAQ. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
+- `site/` — single-page storefront (plain HTML/CSS/JS, no build step): header, an intro to the risers with the listing photos and a Configure button, then the configurator (pocket size with a fit finder, lift height, quantity), an order table and a sticky checkout bar. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
 - `worker/` — Cloudflare Worker that serves `site/` and the `/api/*` routes: Stripe Checkout sessions, the Stripe webhook that records orders, and the public catalog/discount endpoints.
 
 **What it connects to**
@@ -56,7 +56,7 @@ Everything is in `site/risers.json`:
 
 - `pocket_sizes_in` and `lift_heights_in` are the two menus. `price_matrix_cents` has one row per pocket size and one column per lift height. The 1" and 4" columns, and the 1.00" and 4.00" rows, were copied from the Etsy listing on 2026-11-29; the remaining 2" and 3" cells were interpolated and **should be checked against the listing's variation table**.
 - `product.sold_as` is what one unit means (`set of 4`). Change `count` and `label` if a unit is a single riser or a pair.
-- `finishes`: name + hex per color; the swatch is drawn from the hex.
+- `finishes`: the first entry marked `default` is what orders use. The page does not offer a finish choice right now; the list is kept so one can be added back later.
 - `fit.clearance_in`: what the fit finder adds to a measured leg before rounding up to the next pocket size.
 - `shipping`, `product.max_qty_per_line`, `product.max_lines`, `product.notes_max_chars`, `specs`.
 - `product.photos`: the listing photos. Save them into `site/img/photos/` as `risers-1.jpg` … `risers-4.jpg` (see the README in that folder). Missing files are skipped.
@@ -85,5 +85,4 @@ Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>
 - Confirm whether a unit is a set of 4 (`product.sold_as`)
 - Save the four listing photos into `site/img/photos/`
 - Contact email, shipping rate and lead time in `site/risers.json`
-- Finishes: the listing shows matte black; the extra colors are suggestions, remove any you don't print
 - Etsy listing and stock sync (needs an Etsy Seller App; see the handoff doc)
