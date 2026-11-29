@@ -1,5 +1,5 @@
 # Cloudflare Worker that serves the static storefront (site/) and the /api/* routes.
-name = "wogw-store"
+name = "liftr"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 

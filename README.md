@@ -1,6 +1,6 @@
-# World of Great Wonders — web store
+# Liftr — custom furniture risers, web store
 
-A standalone store for [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders) that takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
+Liftr is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
 - `site/` — single-page storefront (plain HTML/CSS/JS, no build step): sale bar, photo hero, how-it-works strip, the four-step configurator (pocket size with a fit finder, lift height, finish, notes and quantity), an order table, a sticky checkout bar, fit guide, specs and FAQ. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
 - `worker/` — Cloudflare Worker that serves `site/` and the `/api/*` routes: Stripe Checkout sessions, the Stripe webhook that records orders, and the public catalog/discount endpoints.
@@ -44,7 +44,7 @@ npm run dev                      # http://localhost:8787
    npx wrangler secret put RESEND_API_KEY          # optional
    ```
    Set `ORDER_EMAIL_TO` / `ORDER_EMAIL_FROM` in `wrangler.toml` if you want order emails.
-4. **Deploy.** `npm run deploy` prints the `*.workers.dev` URL. The site and API are live there.
+4. **Deploy.** `npm run deploy` prints the `liftr.<account>.workers.dev` URL. The site and API are live there.
 5. **Webhook.** In Stripe *Developers → Webhooks* add an endpoint `https://<your-url>/api/stripe-webhook` for the event `checkout.session.completed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET` and deploy again.
 6. **Test.** Place a $1 order with a real card, confirm the order appears in KV (*Workers & Pages → KV → ORDERS*) and the email arrives, then refund it in Stripe.
 7. **Domain (optional).** Buy one at Cloudflare Registrar, then in the Worker's *Settings → Domains & Routes* add it as a custom domain. Nothing in the code changes; URLs are derived from the request origin.

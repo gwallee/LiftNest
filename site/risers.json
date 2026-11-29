@@ -1,13 +1,14 @@
 {
   "updated": "2026-11-29T19:00:00Z",
   "store": {
-    "name": "World of Great Wonders",
+    "name": "Liftr",
     "tagline": "Designed with Purpose. Made with Precision.",
     "etsy_shop_url": "https://www.etsy.com/shop/WorldOfGreatWonders",
     "etsy_listing_url": "https://www.etsy.com/listing/4616131078/custom-furniture-risers-bed-sofa-leg",
     "contact_email": "hello@example.com",
     "ships_from": "Texas",
-    "lead_time_days": "2–4"
+    "lead_time_days": "2–4",
+    "etsy_shop_name": "WorldOfGreatWonders"
   },
   "currency": "USD",
   "product": {
