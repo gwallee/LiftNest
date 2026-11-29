@@ -22,11 +22,11 @@
     "max_lines": 8,
     "notes_max_chars": 500,
     "photos": [
-      "img/photos/risers-1.jpg",
-      "img/photos/risers-2.jpg",
-      "img/photos/risers-3.jpg",
-      "img/photos/risers-4.jpg"
-    ]
+      "img/photos/bed.webp",
+      "img/photos/riser.webp",
+      "img/photos/collage.webp"
+    ],
+    "dimensions_image": "img/photos/dimensions.png"
   },
   "fit": {
     "clearance_in": 0.1,

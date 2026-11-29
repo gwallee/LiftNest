@@ -77,6 +77,8 @@
       bar.replaceChildren(el("b", { text: banner.label }), banner.detail ? el("span", { text: " · " + banner.detail }) : null, banner.code_display ? el("span", { class: "code", text: banner.code_display }) : null);
       bar.hidden = false;
     }
+    const dims = $("#dimensions");
+    if (dims && p.dimensions_image) { const im = dims.querySelector("img"); im.src = "/" + p.dimensions_image.replace(/^\//, ""); im.addEventListener("load", () => (dims.hidden = false)); }
     const gal = $("#gallery");
     if (gal) {
       const empty = el("div", { class: "empty", text: "Product photos go here: add the listing images to site/img/photos/ (see the README there)." });
