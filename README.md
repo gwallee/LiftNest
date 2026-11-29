@@ -2,7 +2,7 @@
 
 A standalone store for [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders) that takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
-- `site/` — single-page storefront (plain HTML/CSS/JS, no build step): sale bar, hero, the riser configurator with a live order summary, fit notes, how to measure, FAQ. Everything the configurator offers (riser types, base and height ranges with prices, colors, extras, shipping, limits) comes from `site/risers.json`.
+- `site/` — single-page storefront (plain HTML/CSS/JS, no build step): sale bar, photo hero, how-it-works strip, the four-step configurator (pocket size with a fit finder, lift height, finish, notes and quantity), an order table, a sticky checkout bar, fit guide, specs and FAQ. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
 - `worker/` — Cloudflare Worker that serves `site/` and the `/api/*` routes: Stripe Checkout sessions, the Stripe webhook that records orders, and the public catalog/discount endpoints.
 
 **What it connects to**
@@ -16,7 +16,7 @@ A standalone store for [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGr
 
 Prices are read only from `site/risers.json` on the server. Anything the browser sends about money is ignored.
 
-**How a riser is priced** (per riser, like riserman.com): base-range price + height-range add-on + riser-type add-on + extras. Exact dimensions must sit inside the chosen ranges, tall heights are blocked on narrow bases (`max_height_by_base`), and every color costs the same. Shipping is `base_cents + per_riser_cents × risers`. Buyers can add several sizes to one order.
+**How a set is priced**: `price_matrix_cents[pocket][lift]`, mirroring the Etsy listing's two option menus (pocket size 1.00" to 4.00" in quarter-inch steps × lift 1" to 4"). All finishes cost the same. Shipping is `base_cents + per_unit_cents × sets`. Buyers can add several sizes to one order.
 
 ## Run it locally
 
@@ -51,14 +51,15 @@ npm run dev                      # http://localhost:8787
 
 ## Day-to-day
 
-### Edit prices, sizes, colors and extras
+### Edit prices, sizes and finishes
 Everything is in `site/risers.json`:
 
-- `base_ranges` / `height_ranges`: one-inch ranges with `price_cents`. Add or remove a range and the tiles follow. The pricing table shipped here is a **placeholder**; set your real numbers before launch.
-- `max_height_by_base`: the tallest height range allowed per base range (`"b0": "h2"` means a 0–1" base can go up to the 2–3" height). Taller tiles show as unavailable.
-- `types` (Standard / Heavy duty) and `extras` (extra stability, wood grain) carry their own add-on prices.
-- `color_groups`: name + hex per color; the swatch is drawn from the hex. All colors are free.
-- `shipping`, `clearance_in`, `default_load_lbs`, `heavy_duty_suggested_above_lbs`, `max_qty_per_line`, `max_lines`, `notes_max_chars`.
+- `pocket_sizes_in` and `lift_heights_in` are the two menus. `price_matrix_cents` has one row per pocket size and one column per lift height. The 1" and 4" columns, and the 1.00" and 4.00" rows, were copied from the Etsy listing on 2026-11-29; the remaining 2" and 3" cells were interpolated and **should be checked against the listing's variation table**.
+- `product.sold_as` is what one unit means (`set of 4`). Change `count` and `label` if a unit is a single riser or a pair.
+- `finishes`: name + hex per color; the swatch is drawn from the hex.
+- `fit.clearance_in`: what the fit finder adds to a measured leg before rounding up to the next pocket size.
+- `shipping`, `product.max_qty_per_line`, `product.max_lines`, `product.notes_max_chars`, `specs`.
+- `product.photos`: the listing photos. Save them into `site/img/photos/` as `risers-1.jpg` … `risers-4.jpg` (see the README in that folder). Missing files are skipped.
 
 Deploy to publish. The Worker and the page read the same file, so the on-page total always matches what Stripe charges.
 
@@ -66,13 +67,13 @@ Deploy to publish. The Worker and the page read the same file, so the on-page to
 Three ways, all free:
 
 1. **Promo codes buyers type in.** Stripe Dashboard → *Products → Coupons* → create a coupon, then *Promotion codes* → create a code (e.g. `WELCOME10`). The code box is already on the Stripe payment page. No deploy needed.
-2. **Automatic sales** (e.g. "20% off all risers", like a holiday sale). Create a percent-off coupon in Stripe, then in `site/discounts.json` set the rule's `stripe_coupon` to its id, `percent_off` to the same number, `active: true`, and optionally `starts` / `ends` dates, `min_qty`, and `code_display` (the code name shown in the summary). With `banner: true` the sale also shows as the orange bar across the top of the site. The order summary shows the discount line and the Worker applies the coupon at checkout. Deploy to publish.
+2. **Automatic sales** (e.g. "20% off every set" for a holiday). Create a percent-off coupon in Stripe, then in `site/discounts.json` set the rule's `stripe_coupon` to its id, `percent_off` to the same number, `active: true`, and optionally `starts` / `ends` dates, `min_qty`, and `code_display` (the code name shown in the summary). With `banner: true` the sale also shows as the orange bar across the top of the site. The order summary shows the discount line and the Worker applies the coupon at checkout. Deploy to publish.
 3. **Price changes.** Edit `price_cents` in `site/risers.json`.
 
 Stripe does not allow an automatic coupon and a typed promo code on the same checkout, so when an automatic rule matches, the promo-code box is not shown.
 
 ### Orders
-Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every size's exact dimensions, load, color, extras and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
+Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every line's pocket size, lift, finish, quantity and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
 
 ### Sales tax
 `STRIPE_AUTOMATIC_TAX = "true"` turns on Stripe Tax (0.5% per transaction). For a flat Texas rate instead, create a Tax Rate in Stripe and put its id in `STRIPE_TAX_RATE_ID`. Leave both empty for no tax.
@@ -80,8 +81,9 @@ Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>
 ## Still open (from the handoff doc)
 - Domain name
 - Flat Texas tax vs Stripe Tax
-- Real pricing table, shipping rates and lead time in `site/risers.json` (placeholders now)
-- Real product photos: the hero is an SVG illustration in `site/img/`; add a color swatch photo grid under step 4 once you have one
-- Contact email in `site/risers.json`
-- Real reviews in the Reviews section (placeholder card now)
+- Confirm the interpolated 2" and 3" prices in `site/risers.json`
+- Confirm whether a unit is a set of 4 (`product.sold_as`)
+- Save the four listing photos into `site/img/photos/`
+- Contact email, shipping rate and lead time in `site/risers.json`
+- Finishes: the listing shows matte black; the extra colors are suggestions, remove any you don't print
 - Etsy listing and stock sync (needs an Etsy Seller App; see the handoff doc)

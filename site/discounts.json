@@ -1,11 +1,11 @@
 {
-  "_comment": "Automatic discounts. Each rule names a Stripe coupon ID (Stripe Dashboard > Products > Coupons). percent_off or amount_off_cents must match the coupon so the on-site summary matches the Stripe total. The first active, matching rule is applied at checkout; a rule with banner:true also shows as the top sale bar. Promo codes typed by the buyer are handled by Stripe and need no entry here.",
+  "_comment": "Automatic discounts. Each rule names a Stripe coupon ID (Stripe Dashboard > Products > Coupons). percent_off or amount_off_cents must match the coupon so the on-site total matches Stripe's. The first active, matching rule is applied at checkout; banner:true also shows it as the top bar. Promo codes typed by the buyer are handled by Stripe and need no entry here. min_qty counts sets.",
   "rules": [
     {
-      "id": "launch",
-      "label": "20% off all risers",
-      "detail": "Launch sale · applied automatically at checkout",
-      "code_display": "LAUNCH20",
+      "id": "sale20",
+      "label": "20% off every set",
+      "detail": "applied automatically at checkout",
+      "code_display": "SAVE20",
       "stripe_coupon": "REPLACE_WITH_STRIPE_COUPON_ID",
       "percent_off": 20,
       "min_qty": 1,

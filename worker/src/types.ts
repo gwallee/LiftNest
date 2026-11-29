@@ -12,30 +12,20 @@ export interface Env {
   STRIPE_AUTOMATIC_TAX?: string;
 }
 
-export interface Range { id: string; label: string; min_in: number; max_in: number; price_cents: number }
-export interface RiserType { id: string; name: string; blurb?: string; price_delta_cents: number }
-export interface Color { id: string; name: string; hex: string }
-export interface Extra { id: string; name: string; blurb?: string; price_cents: number }
+export interface Finish { id: string; name: string; hex: string; default?: boolean }
 
 export interface RiserConfig {
   updated: string;
-  store: { name: string; tagline?: string; etsy_shop_url?: string; contact_email?: string; contact_phone?: string; ships_from?: string; lead_time?: string };
+  store: { name: string; tagline?: string; etsy_shop_url?: string; etsy_listing_url?: string; contact_email?: string; ships_from?: string; lead_time_days?: string };
   currency: string;
-  clearance_in: number;
-  min_short_side_in: number;
-  max_load_lbs: number;
-  default_load_lbs: number;
-  heavy_duty_suggested_above_lbs: number;
-  max_qty_per_line: number;
-  max_lines: number;
-  types: RiserType[];
-  base_ranges: Range[];
-  height_ranges: Range[];
-  max_height_by_base: Record<string, string>;
-  color_groups: { name: string; colors: Color[] }[];
-  extras: Extra[];
-  shipping: { allowed_countries: string[]; label: string; base_cents: number; per_riser_cents: number; min_days: number; max_days: number };
-  notes_max_chars: number;
+  product: { name: string; short?: string; sold_as: { count: number; label: string }; max_qty_per_line: number; max_lines: number; notes_max_chars: number; photos: string[] };
+  fit: { clearance_in: number; min_leg_in: number };
+  pocket_sizes_in: string[];
+  lift_heights_in: number[];
+  price_matrix_cents: Record<string, number[]>;
+  finishes: Finish[];
+  shipping: { allowed_countries: string[]; label: string; base_cents: number; per_unit_cents: number; min_days: number; max_days: number };
+  specs: [string, string][];
 }
 
 export interface DiscountRule {
@@ -55,31 +45,13 @@ export interface DiscountRule {
 }
 export interface Discounts { rules: DiscountRule[] }
 
-/** One configured riser size as the browser sends it. */
-export interface LineRequest {
-  type: string;
-  base: string;
-  height: string;
-  width_in: number;
-  depth_in: number;
-  height_in: number;
-  load_lbs: number;
-  color: string;
-  extras?: string[];
-  notes?: string;
-  qty: number;
-}
+/** One configured size as the browser sends it. */
+export interface LineRequest { pocket: string; lift: number; finish: string; notes?: string; qty: number }
 
 export interface ResolvedLine {
-  type: RiserType;
-  base: Range;
-  height: Range;
-  width_in: number;
-  depth_in: number;
-  height_in: number;
-  load_lbs: number;
-  color: Color;
-  extras: Extra[];
+  pocket: string;
+  lift: number;
+  finish: Finish;
   notes: string;
   qty: number;
   unit_cents: number;
@@ -88,9 +60,4 @@ export interface ResolvedLine {
   description: string;
 }
 
-export interface ResolvedOrder {
-  lines: ResolvedLine[];
-  riser_count: number;
-  subtotal_cents: number;
-  shipping_cents: number;
-}
+export interface ResolvedOrder { lines: ResolvedLine[]; unit_count: number; subtotal_cents: number; shipping_cents: number }

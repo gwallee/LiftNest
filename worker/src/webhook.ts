@@ -6,15 +6,9 @@ import { formatMoney } from "./riser";
 export interface StoredLine {
   qty: number;
   unit_cents: number;
-  type: string;
-  base_range: string;
-  height_range: string;
-  width_in: number;
-  depth_in: number;
-  height_in: number;
-  load_lbs: number;
-  color: string;
-  extras: string[];
+  pocket_in: string;
+  lift_in: number;
+  finish: string;
   notes: string;
 }
 
@@ -94,7 +88,7 @@ export async function handleStripeWebhook(env: Env, request: Request, ctx: Execu
 
   ctx.waitUntil(
     sendOrderEmail(env, {
-      subject: `New order · ${formatMoney(order.amount_total, order.currency)} · ${order.lines.reduce((a, l) => a + l.qty, 0) || stripe_items.reduce((a, i) => a + i.quantity, 0)} risers`,
+      subject: `New order · ${formatMoney(order.amount_total, order.currency)} · ${order.lines.reduce((a, l) => a + l.qty, 0) || stripe_items.reduce((a, i) => a + i.quantity, 0)} sets`,
       text: renderOrderText(order),
     }).catch((e) => console.error("order email failed", e)),
   );
@@ -106,8 +100,7 @@ export function renderOrderText(o: StoredOrder): string {
   const addr = o.shipping.address || {};
   const lineText = o.lines.length
     ? o.lines.flatMap((l, i) => [
-        `${i + 1}. ${l.qty} × ${l.type} riser, ${l.width_in.toFixed(2)}" × ${l.depth_in.toFixed(2)}" base × ${l.height_in.toFixed(2)}" tall — ${l.color}${l.extras.length ? ", " + l.extras.join(", ") : ""}`,
-        `   ranges ${l.base_range} base / ${l.height_range} height · holds ${l.load_lbs} lbs · ${formatMoney(l.unit_cents, o.currency)} each`,
+        `${i + 1}. ${l.qty} × ${l.pocket_in}" pocket, ${l.lift_in}" lift, ${l.finish} — ${formatMoney(l.unit_cents, o.currency)} each`,
         l.notes ? `   notes: ${l.notes}` : "",
       ])
     : o.stripe_items.map((i) => `${i.quantity} × ${i.description} — ${formatMoney(i.amount_total, o.currency)}`);

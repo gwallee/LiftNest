@@ -33,7 +33,7 @@ export default {
         const discount_cents = auto ? discountCents(auto, order.subtotal_cents) : 0;
         return json({
           lines: order.lines.map((l) => ({ title: l.title, description: l.description, qty: l.qty, unit_cents: l.unit_cents, line_cents: l.line_cents })),
-          riser_count: order.riser_count,
+          unit_count: order.unit_count,
           subtotal_cents: order.subtotal_cents,
           discount: auto ? { id: auto.id, label: auto.label, code_display: auto.code_display ?? null, cents: discount_cents } : null,
           shipping_cents: order.shipping_cents,
@@ -57,7 +57,7 @@ export default {
         const id = url.searchParams.get("session_id") || "";
         if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return json({ error: "Bad session id" }, 400);
         const s = await stripeRequest<any>(env, "GET", `/v1/checkout/sessions/${id}`);
-        return json({ status: s.payment_status, email: s.customer_details?.email ?? null, amount_total: s.amount_total, currency: s.currency, summary: s.metadata?.summary ?? null, riser_count: s.metadata?.riser_count ?? null });
+        return json({ status: s.payment_status, email: s.customer_details?.email ?? null, amount_total: s.amount_total, currency: s.currency, summary: s.metadata?.summary ?? null, unit_count: s.metadata?.unit_count ?? null });
       }
 
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);

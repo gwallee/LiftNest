@@ -32,7 +32,7 @@ export async function createCheckoutSession(env: Env, request: Request, cfg: Ris
         product_data: {
           name: l.title,
           description: l.description,
-          metadata: { type: l.type.id, base: l.base.id, height: l.height.id, color: l.color.id },
+          metadata: { pocket: l.pocket, lift: String(l.lift), finish: l.finish.id },
         },
         ...(env.STRIPE_AUTOMATIC_TAX === "true" ? { tax_behavior: "exclusive" } : {}),
       },
@@ -53,9 +53,9 @@ export async function createCheckoutSession(env: Env, request: Request, cfg: Ris
       },
     ],
     metadata: {
-      riser_count: String(order.riser_count),
+      unit_count: String(order.unit_count),
       lines: String(order.lines.length),
-      summary: order.lines.map((l) => `${l.qty}× ${l.title} (${l.color.name})`).join(" | ").slice(0, 500),
+      summary: order.lines.map((l) => `${l.qty}× ${l.pocket}" pocket, ${l.lift}" lift, ${l.finish.name}`).join(" | ").slice(0, 500),
     },
     ...(env.STRIPE_AUTOMATIC_TAX === "true" ? { automatic_tax: { enabled: true } } : {}),
   };
@@ -79,22 +79,9 @@ export async function createCheckoutSession(env: Env, request: Request, cfg: Ris
 
 export function pendingRecord(order: ResolvedOrder) {
   return {
-    riser_count: order.riser_count,
+    unit_count: order.unit_count,
     subtotal_cents: order.subtotal_cents,
     shipping_cents: order.shipping_cents,
-    lines: order.lines.map((l) => ({
-      qty: l.qty,
-      unit_cents: l.unit_cents,
-      type: l.type.name,
-      base_range: l.base.label,
-      height_range: l.height.label,
-      width_in: l.width_in,
-      depth_in: l.depth_in,
-      height_in: l.height_in,
-      load_lbs: l.load_lbs,
-      color: l.color.name,
-      extras: l.extras.map((e) => e.name),
-      notes: l.notes,
-    })),
+    lines: order.lines.map((l) => ({ qty: l.qty, unit_cents: l.unit_cents, pocket_in: l.pocket, lift_in: l.lift, finish: l.finish.name, notes: l.notes })),
   };
 }

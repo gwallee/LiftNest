@@ -7,7 +7,7 @@ const usable = (r: DiscountRule, now: Date) =>
 export function automaticDiscount(rules: DiscountRule[], order: ResolvedOrder, now: Date = new Date()): DiscountRule | null {
   for (const rule of rules) {
     if (!usable(rule, now)) continue;
-    if (rule.min_qty !== undefined && order.riser_count < rule.min_qty) continue;
+    if (rule.min_qty !== undefined && order.unit_count < rule.min_qty) continue;
     if (rule.min_subtotal_cents !== undefined && order.subtotal_cents < rule.min_subtotal_cents) continue;
     return rule;
   }

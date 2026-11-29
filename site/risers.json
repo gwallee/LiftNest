@@ -1,88 +1,200 @@
 {
-  "updated": "2026-11-29T18:00:00Z",
+  "updated": "2026-11-29T19:00:00Z",
   "store": {
     "name": "World of Great Wonders",
     "tagline": "Designed with Purpose. Made with Precision.",
     "etsy_shop_url": "https://www.etsy.com/shop/WorldOfGreatWonders",
+    "etsy_listing_url": "https://www.etsy.com/listing/4616131078/custom-furniture-risers-bed-sofa-leg",
     "contact_email": "hello@example.com",
-    "contact_phone": "",
-    "ships_from": "Texas, USA",
-    "lead_time": "ships in 2–4 business days"
+    "ships_from": "Texas",
+    "lead_time_days": "2–4"
   },
   "currency": "USD",
-  "clearance_in": 0.25,
-  "min_short_side_in": 0.5,
-  "max_load_lbs": 2000,
-  "default_load_lbs": 200,
-  "heavy_duty_suggested_above_lbs": 600,
-  "max_qty_per_line": 24,
-  "max_lines": 10,
-  "types": [
-    { "id": "standard", "name": "Standard", "blurb": "Shallow cup under the leg", "price_delta_cents": 0 },
-    { "id": "heavy", "name": "Heavy duty", "blurb": "1\" deep pocket, thicker walls", "price_delta_cents": 150 }
+  "product": {
+    "name": "Custom Furniture Risers",
+    "short": "Bed, sofa & desk leg risers · 1 to 4 inch lift · printed to order",
+    "sold_as": {
+      "count": 4,
+      "label": "set of 4"
+    },
+    "max_qty_per_line": 12,
+    "max_lines": 8,
+    "notes_max_chars": 500,
+    "photos": [
+      "img/photos/risers-1.jpg",
+      "img/photos/risers-2.jpg",
+      "img/photos/risers-3.jpg",
+      "img/photos/risers-4.jpg"
+    ]
+  },
+  "fit": {
+    "clearance_in": 0.1,
+    "min_leg_in": 0.5
+  },
+  "pocket_sizes_in": [
+    "1.00",
+    "1.25",
+    "1.50",
+    "1.75",
+    "2.00",
+    "2.25",
+    "2.50",
+    "2.75",
+    "3.00",
+    "3.25",
+    "3.50",
+    "3.75",
+    "4.00"
   ],
-  "base_ranges": [
-    { "id": "b0", "label": "0–1\"", "min_in": 0, "max_in": 1, "price_cents": 200 },
-    { "id": "b1", "label": "1–2\"", "min_in": 1, "max_in": 2, "price_cents": 250 },
-    { "id": "b2", "label": "2–3\"", "min_in": 2, "max_in": 3, "price_cents": 350 },
-    { "id": "b3", "label": "3–4\"", "min_in": 3, "max_in": 4, "price_cents": 500 },
-    { "id": "b4", "label": "4–5\"", "min_in": 4, "max_in": 5, "price_cents": 700 },
-    { "id": "b5", "label": "5–6\"", "min_in": 5, "max_in": 6, "price_cents": 950 },
-    { "id": "b6", "label": "6–7\"", "min_in": 6, "max_in": 7, "price_cents": 1250 }
+  "lift_heights_in": [
+    1,
+    2,
+    3,
+    4
   ],
-  "height_ranges": [
-    { "id": "h0", "label": "0–1\"", "min_in": 0, "max_in": 1, "price_cents": 0 },
-    { "id": "h1", "label": "1–2\"", "min_in": 1, "max_in": 2, "price_cents": 50 },
-    { "id": "h2", "label": "2–3\"", "min_in": 2, "max_in": 3, "price_cents": 100 },
-    { "id": "h3", "label": "3–4\"", "min_in": 3, "max_in": 4, "price_cents": 150 },
-    { "id": "h4", "label": "4–5\"", "min_in": 4, "max_in": 5, "price_cents": 250 },
-    { "id": "h5", "label": "5–6\"", "min_in": 5, "max_in": 6, "price_cents": 350 }
-  ],
-  "max_height_by_base": { "b0": "h2", "b1": "h4" },
-  "color_groups": [
+  "price_matrix_cents": {
+    "1.00": [
+      1199,
+      1359,
+      1439,
+      1599
+    ],
+    "1.25": [
+      1199,
+      1359,
+      1439,
+      1599
+    ],
+    "1.50": [
+      1279,
+      1439,
+      1519,
+      1679
+    ],
+    "1.75": [
+      1279,
+      1439,
+      1599,
+      1759
+    ],
+    "2.00": [
+      1359,
+      1519,
+      1679,
+      1839
+    ],
+    "2.25": [
+      1359,
+      1519,
+      1679,
+      1919
+    ],
+    "2.50": [
+      1359,
+      1519,
+      1759,
+      1999
+    ],
+    "2.75": [
+      1439,
+      1599,
+      1839,
+      2079
+    ],
+    "3.00": [
+      1439,
+      1679,
+      1919,
+      2159
+    ],
+    "3.25": [
+      1439,
+      1679,
+      1919,
+      2239
+    ],
+    "3.50": [
+      1519,
+      1759,
+      1999,
+      2319
+    ],
+    "3.75": [
+      1519,
+      1759,
+      2079,
+      2399
+    ],
+    "4.00": [
+      1599,
+      1839,
+      2159,
+      2479
+    ]
+  },
+  "_price_note": "Rows = pocket size, columns = lift 1,2,3,4 inch. 1 and 4 inch columns and the 1.00/4.00 rows are exact from the Etsy listing on 2026-11-29; the other 2 and 3 inch cells are interpolated. Check them against the Etsy variation table.",
+  "finishes": [
     {
-      "name": "Wood tones",
-      "colors": [
-        { "id": "walnut", "name": "Dark walnut", "hex": "#5a3d2b" },
-        { "id": "hickory", "name": "Hickory", "hex": "#b5733a" },
-        { "id": "cherry", "name": "Cherry", "hex": "#a0432f" },
-        { "id": "oak", "name": "Light oak", "hex": "#c9a97c" },
-        { "id": "ash", "name": "Ash", "hex": "#a9a192" },
-        { "id": "birch", "name": "Birch", "hex": "#ece4d6" }
-      ]
+      "id": "black",
+      "name": "Matte black",
+      "hex": "#1f1f1f",
+      "default": true
     },
     {
-      "name": "Solid colors",
-      "colors": [
-        { "id": "black", "name": "Matte black", "hex": "#1d1c1a" },
-        { "id": "white", "name": "White", "hex": "#f4f2ee" },
-        { "id": "gray", "name": "Slate gray", "hex": "#6a6f75" },
-        { "id": "navy", "name": "Navy", "hex": "#243b5a" },
-        { "id": "forest", "name": "Forest green", "hex": "#2f5d3a" },
-        { "id": "red", "name": "Red", "hex": "#b4432e" }
-      ]
+      "id": "white",
+      "name": "White",
+      "hex": "#f2f0eb"
     },
     {
-      "name": "Metallics",
-      "colors": [
-        { "id": "gold", "name": "Gold", "hex": "#c9a24a" },
-        { "id": "silver", "name": "Silver", "hex": "#b8bcc2" },
-        { "id": "copper", "name": "Copper", "hex": "#b06b45" },
-        { "id": "rosegold", "name": "Rose gold", "hex": "#c99a8a" }
-      ]
+      "id": "gray",
+      "name": "Gray",
+      "hex": "#8a8f94"
+    },
+    {
+      "id": "walnut",
+      "name": "Walnut brown",
+      "hex": "#5b3e2e"
+    },
+    {
+      "id": "oak",
+      "name": "Light oak",
+      "hex": "#c9a97c"
     }
   ],
-  "extras": [
-    { "id": "stability", "name": "Extra stability", "blurb": "Thicker walls and a wider lip for tall or top-heavy pieces", "price_cents": 200 },
-    { "id": "woodgrain", "name": "Wood grain texture", "blurb": "Printed grain pattern on the outside faces, any color", "price_cents": 300 }
-  ],
   "shipping": {
-    "allowed_countries": ["US"],
-    "label": "USPS Ground Advantage with tracking",
-    "base_cents": 500,
-    "per_riser_cents": 100,
+    "allowed_countries": [
+      "US"
+    ],
+    "label": "USPS Ground Advantage, tracked",
+    "base_cents": 599,
+    "per_unit_cents": 0,
     "min_days": 3,
     "max_days": 7
   },
-  "notes_max_chars": 600
+  "specs": [
+    [
+      "Material",
+      "PLA+ thermoplastic, printed solid at the floor and the pocket wall"
+    ],
+    [
+      "Pocket depth",
+      "1\" deep pocket keeps the leg seated"
+    ],
+    [
+      "Load",
+      "Rated for beds, sofas, desks and dressers in sets of 4; spread heavy pieces over every leg"
+    ],
+    [
+      "Footprint",
+      "Pocket size plus a 0.25\" wall on each side"
+    ],
+    [
+      "Use",
+      "Indoors. Keep away from direct sun, radiators and freezing garages"
+    ],
+    [
+      "Care",
+      "Wipe clean. Do not drag loaded furniture across the risers"
+    ]
+  ]
 }
