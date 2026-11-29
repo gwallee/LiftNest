@@ -1,0 +1,15 @@
+{
+  "_comment": "Automatic discounts. Each rule names a Stripe coupon ID (create it in Stripe Dashboard > Products > Coupons). The first active, matching rule is applied at checkout. Promo codes typed by the buyer are handled by Stripe directly and need no entry here.",
+  "rules": [
+    {
+      "id": "bulk-2",
+      "label": "Buy 2 or more sets of risers, save 10%",
+      "stripe_coupon": "REPLACE_WITH_STRIPE_COUPON_ID",
+      "skus": ["risers-custom"],
+      "min_qty": 2,
+      "starts": null,
+      "ends": null,
+      "active": false
+    }
+  ]
+}

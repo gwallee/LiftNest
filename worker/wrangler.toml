@@ -1,0 +1,34 @@
+# Cloudflare Worker that serves the static storefront (site/) and the /api/* routes.
+name = "wogw-store"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Static assets: the storefront is served straight from ../site by Cloudflare's edge.
+# Only /api/* requests reach the Worker code.
+[assets]
+directory = "../site"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+# Orders are written here by the Stripe webhook.
+# Create it once with:  npx wrangler kv namespace create ORDERS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Leave empty to use the request's own origin (works for *.workers.dev and a custom domain).
+SITE_URL = ""
+# "true" enables Stripe Tax (0.5%/txn). Otherwise set STRIPE_TAX_RATE_ID to a Tax Rate object for flat Texas tax, or leave both empty for no tax.
+STRIPE_AUTOMATIC_TAX = "false"
+STRIPE_TAX_RATE_ID = ""
+# Order notification email. Needs the RESEND_API_KEY secret.
+ORDER_EMAIL_TO = ""
+ORDER_EMAIL_FROM = "orders@example.com"
+
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   STRIPE_SECRET_KEY      sk_live_... or sk_test_...
+#   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint you register
+#   RESEND_API_KEY         optional, for order emails
