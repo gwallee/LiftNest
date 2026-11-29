@@ -141,12 +141,23 @@
       lifts,
     ]);
 
-    // 4. Notes + quantity + add
+    // 3. Finish (only on pages that opt in with data-finishes)
+    const showFinishes = root.hasAttribute("data-finishes");
+    const card3 = showFinishes ? el("div", { class: "card" }, [
+      el("div", { class: "card-head" }, [el("h3", {}, [el("span", { class: "n", text: "3" }), document.createTextNode("Color")]), el("span", { class: "meta", text: "Same price in every color" })]),
+      el("div", { class: "finishes" }, cfg.finishes.map((f) => el("label", { class: "finish" }, [
+        el("input", { type: "radio", name: "finish", value: f.id, checked: cur.finish === f.id, onchange: () => { cur.finish = f.id; } }),
+        el("span", { class: "dot", style: `background:${f.hex}` }),
+        el("span", { text: f.name }),
+      ]))),
+    ]) : null;
+
+    // 4. Quantity + add
     const eachEl = el("div", { class: "each" });
     const qtyInput = el("input", { type: "number", min: "1", max: String(p.max_qty_per_line), value: cur.qty, "aria-label": "Quantity", oninput: (e) => { cur.qty = Math.max(1, Math.min(p.max_qty_per_line, parseInt(e.target.value || "1", 10) || 1)); renderEach(); } });
     const errEl = el("p", { class: "error", role: "alert" });
     const card4 = el("div", { class: "card" }, [
-      el("div", { class: "card-head" }, [el("h3", {}, [el("span", { class: "n", text: "3" }), document.createTextNode("Quantity")]), el("span", { class: "meta", text: `Sold as a ${p.sold_as.label}` })]),
+      el("div", { class: "card-head" }, [el("h3", {}, [el("span", { class: "n", text: showFinishes ? "4" : "3" }), document.createTextNode("Quantity")]), el("span", { class: "meta", text: `Sold as a ${p.sold_as.label}` })]),
       el("div", { class: "addrow" }, [
         el("div", { class: "qty" }, [
           el("button", { type: "button", "aria-label": "Fewer", text: "−", onclick: () => { cur.qty = Math.max(1, cur.qty - 1); qtyInput.value = cur.qty; renderEach(); } }), qtyInput,
@@ -172,7 +183,7 @@
       root.querySelectorAll("[data-lift-price]").forEach((n) => (n.textContent = money(price(cur.pocket, Number(n.dataset.liftPrice)))));
     }
 
-    root.replaceChildren(card1, card2, card4);
+    root.replaceChildren(card1, card2, card3, card4);
     renderEach();
   }
 
@@ -189,7 +200,7 @@
       ? el("table", {}, [
           el("thead", {}, [el("tr", {}, [el("th", { text: "Size" }), el("th", { text: "Qty" }), el("th", { class: "r", text: "Price" }), el("th", {})])]),
           el("tbody", {}, cart.map((l, i) => el("tr", {}, [
-            el("td", {}, [el("div", { text: `${l.pocket}" pocket · ${l.lift}" lift` }), l.notes ? el("div", { class: "d", text: l.notes }) : null]),
+            el("td", {}, [el("div", { text: `${l.pocket}" pocket · ${l.lift}" lift` }), el("div", { class: "d", text: finishOf(l.finish).name }), l.notes ? el("div", { class: "d", text: l.notes }) : null]),
             el("td", { text: `${l.qty} × ${p.sold_as.label}` }),
             el("td", { class: "r", text: money(price(l.pocket, l.lift) * l.qty) }),
             el("td", { class: "r" }, [el("button", { type: "button", text: "Remove", onclick: () => { cart.splice(i, 1); persist(); renderOrder(); } })]),

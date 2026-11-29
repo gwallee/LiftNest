@@ -6,6 +6,8 @@ import { StripeError, stripeRequest } from "./stripe";
 import { createCheckoutSession } from "./checkout";
 import { handleStripeWebhook } from "./webhook";
 import { automaticDiscount, discountCents, publicRules } from "./discounts";
+import { handleAuth } from "./auth";
+import { handleAdmin } from "./admin";
 
 const cfg = configJson as unknown as RiserConfig;
 const discounts = discountsJson as unknown as Discounts;
@@ -20,6 +22,11 @@ export default {
 
     try {
       if (path === "/api/health") return json({ ok: true, updated: cfg.updated });
+
+      const auth = await handleAuth(env, request, path);
+      if (auth) return auth;
+      const admin = await handleAdmin(env, request, path);
+      if (admin) return admin;
 
       // Everything the configurator needs: pricing tables, colors, extras, shipping, and the visible discount rules.
       if (path === "/api/config" && request.method === "GET") {

@@ -10,6 +10,11 @@ export interface Env {
   STRIPE_API_BASE?: string;
   STRIPE_TAX_RATE_ID?: string;
   STRIPE_AUTOMATIC_TAX?: string;
+  SESSION_SECRET: string;
+  ADMIN_EMAILS?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  AUTH_DEV_EMAIL?: string;
 }
 
 export interface Finish { id: string; name: string; hex: string; default?: boolean }
