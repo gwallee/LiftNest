@@ -31,8 +31,8 @@ describe("admin check", () => {
 
 describe("cookies", () => {
   it("reads a named cookie", () => {
-    const r = new Request("http://x/", { headers: { cookie: "a=1; liftr_session=abc%2Edef; b=2" } });
-    expect(readCookie(r, "liftr_session")).toBe("abc.def");
+    const r = new Request("http://x/", { headers: { cookie: "a=1; liftnest_session=abc%2Edef; b=2" } });
+    expect(readCookie(r, "liftnest_session")).toBe("abc.def");
     expect(readCookie(r, "nope")).toBeNull();
   });
 });

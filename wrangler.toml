@@ -1,5 +1,5 @@
 # Cloudflare Pages project. The static site in site/ is served by Pages; functions/api/[[path]].ts handles /api/*.
-name = "liftr"
+name = "liftnest"
 pages_build_output_dir = "site"
 compatibility_date = "2026-11-01"
 

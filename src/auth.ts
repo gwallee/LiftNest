@@ -2,8 +2,8 @@ import type { Env } from "./types";
 
 export interface Session { email: string; exp: number }
 
-const SESSION_COOKIE = "liftr_session";
-const STATE_COOKIE = "liftr_oauth";
+const SESSION_COOKIE = "liftnest_session";
+const STATE_COOKIE = "liftnest_oauth";
 const SESSION_DAYS = 30;
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

@@ -49,7 +49,7 @@
     const shipping = units ? cfg.shipping.base_cents + cfg.shipping.per_unit_cents * units : 0;
     return { units, subtotal, disc, shipping, total: subtotal - (disc ? disc.cents : 0) + shipping };
   }
-  const persist = () => { try { sessionStorage.setItem("liftr-order", JSON.stringify(cart)); } catch (e) {} };
+  const persist = () => { try { sessionStorage.setItem("liftnest-order", JSON.stringify(cart)); } catch (e) {} };
 
   /* ---------- static bits ---------- */
   function renderStatic() {
@@ -255,7 +255,7 @@
   async function renderSuccess() {
     const root = $("#receipt");
     if (!root) return;
-    try { sessionStorage.removeItem("liftr-order"); } catch (e) {}
+    try { sessionStorage.removeItem("liftnest-order"); } catch (e) {}
     const id = new URLSearchParams(location.search).get("session_id");
     if (!id) return;
     try {
@@ -274,7 +274,7 @@
     cfg = c;
     renderStatic();
     if ($("#configurator")) {
-      try { cart = JSON.parse(sessionStorage.getItem("liftr-order") || "[]"); } catch (e) { cart = []; }
+      try { cart = JSON.parse(sessionStorage.getItem("liftnest-order") || "[]"); } catch (e) { cart = []; }
       cart = cart.filter((l) => l && cfg.price_matrix_cents[l.pocket] && cfg.lift_heights_in.includes(l.lift) && finishOf(l.finish));
       cur = fresh();
       renderConfigurator();

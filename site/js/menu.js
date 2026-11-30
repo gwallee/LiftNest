@@ -14,7 +14,7 @@
   if (auth) auth.href = "/api/auth/login?return_to=" + encodeURIComponent(here);
   fetch("/api/auth/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((me) => {
     if (!me) return;
-    document.dispatchEvent(new CustomEvent("liftr:auth", { detail: me }));
+    document.dispatchEvent(new CustomEvent("liftnest:auth", { detail: me }));
     if (me.email && auth) { auth.textContent = "Sign out"; auth.href = "/api/auth/logout"; auth.title = me.email; const who = document.getElementById("menu-who"); if (who) { who.textContent = me.email; who.hidden = false; } }
     if (me.admin && admin) admin.hidden = false;
   }).catch(() => {});

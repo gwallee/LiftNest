@@ -1,6 +1,6 @@
-# Liftr — custom furniture risers, web store
+# LiftNest — custom furniture risers, web store
 
-Liftr is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
+LiftNest is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
 - `site/` — storefront (plain HTML/CSS/JS, no build step). `index.html`: header with a menu, an intro to the risers with the listing photos and a Configure button, then the configurator (pocket size with a fit finder, lift height, quantity), an order table and a sticky checkout bar. `colored.html`: the same with a color step. `admin.html`: order list for admin accounts. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
 - `functions/api/[[path]].ts` — a Cloudflare Pages Function that handles every `/api/*` route using the code in `src/`: Stripe Checkout sessions, the Stripe webhook that records orders, sign-in, the admin API and the public config endpoint.
@@ -36,7 +36,7 @@ npm run dev                      # http://localhost:8788
    ```bash
    npx wrangler kv namespace create ORDERS
    ```
-   Create the Pages project once with `npx wrangler pages project create liftr` (or connect the GitHub repo in the Cloudflare dashboard under *Workers & Pages → Create → Pages*, build command empty, build output directory `site`; every push to `main` then deploys).
+   Create the Pages project once with `npx wrangler pages project create liftnest` (or connect the GitHub repo in the Cloudflare dashboard under *Workers & Pages → Create → Pages*, build command empty, build output directory `site`; every push to `main` then deploys).
 3. **Secrets.**
    ```bash
    npx wrangler pages secret put STRIPE_SECRET_KEY
@@ -44,7 +44,7 @@ npm run dev                      # http://localhost:8788
    npx wrangler pages secret put RESEND_API_KEY          # optional
    ```
    Set `ORDER_EMAIL_TO` / `ORDER_EMAIL_FROM` in `wrangler.toml` if you want order emails. (With Git-connected deploys, secrets and the KV binding can also be set in the Pages project's *Settings → Variables and Secrets* / *Bindings*.)
-4. **Deploy.** `npm run deploy` prints the `liftr.pages.dev` URL. The site and API are live there.
+4. **Deploy.** `npm run deploy` prints the `liftnest.pages.dev` URL. The site and API are live there.
 5. **Webhook.** In Stripe *Developers → Webhooks* add an endpoint `https://<your-url>/api/stripe-webhook` for the event `checkout.session.completed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET` and deploy again.
 6. **Test.** Place a $1 order with a real card, confirm the order appears in KV (*Workers & Pages → KV → ORDERS*) and the email arrives, then refund it in Stripe.
 7. **Sign-in and the Admin page (optional).** In [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services → Credentials → Create credentials → OAuth client ID*, type *Web application*, add `https://<your-url>/api/auth/callback` as an authorized redirect URI. Put the client ID in `GOOGLE_CLIENT_ID` in `wrangler.toml`, then:
