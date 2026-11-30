@@ -7,7 +7,7 @@
 <meta name="description" content="LiftNest: 3D-printed furniture risers made to order. Pocket sizes 1.00\" to 4.00\" square, lift heights 1\" to 4\". Ships from Texas.">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -17,8 +17,8 @@
 <main>
 <section class="wrap info">
   <div class="info-text">
-    <p class="kicker">3D-printed, made to order</p>
-    <h1>Custom furniture risers</h1>
+    <p class="kicker">Made to your measurements</p>
+    <h1>Custom furniture risers, made to your <em>exact</em> leg size.</h1>
     <p class="lead">Risers that lift a bed, sofa, desk or chair by 1" to <span data-lift-max>4"</span>, with a square pocket that fits your furniture leg. Choose a pocket size from <span data-pocket-min>1.00"</span> × <span data-pocket-min>1.00"</span> up to <span data-pocket-max>4.00"</span> × <span data-pocket-max>4.00"</span> in quarter-inch steps and the lift you want. Each <span data-sold-as>set of 4</span> is printed to order in <span data-ships-from>Texas</span> and ships in <span data-lead-days>2–4</span> business days.</p>
     <ul class="points">
       <li>Pocket sizes <span data-pocket-min>1.00"</span> to <span data-pocket-max>4.00"</span> square, in 0.25" steps</li>
@@ -31,14 +31,21 @@
   </div>
   <div id="gallery" class="gallery" aria-label="Product photos"></div>
 </section>
+<section class="wrap features" aria-label="Why risers">
+  <div class="feature"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3z"/><path d="M3 9l2-5h14l2 5"/><path d="M10 13h4"/></svg></div><h3>Hidden storage</h3><p>A few extra inches under a bed or sofa turns dead floor into room for bins, luggage and seasonal storage.</p></div>
+  <div class="feature"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/></svg></div><h3>Easier on your body</h3><p>A higher bed edge or seat means less bending and lowering. Desks and chairs land at the height that suits you.</p></div>
+  <div class="feature"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7z"/></svg></div><h3>Protects floors</h3><p>A flat, non-marking footprint spreads the load across a wider area instead of concentrating it on a bare leg tip.</p></div>
+</section>
 <section id="configure" class="build">
   <div class="wrap">
     <h2>Configure your set</h2>
     <p class="intro">Pick a pocket size and a lift height. The price updates as you go; add more than one size if your furniture needs it.</p>
     <div id="cancelled" class="notice" hidden>Checkout was cancelled. Your order is still here when you are ready.</div>
     <figure id="dimensions" class="dims-fig" hidden><img alt="Diagram: pocket size is the inside width of the square pocket; lift height is the height from the floor to the base of the pocket"><figcaption>Pocket size is the inside width of the pocket (width = depth). Lift height is from the floor to the base of the pocket.</figcaption></figure>
+    <div class="cfg-grid">
     <div id="configurator" class="cfg"><p class="muted">Loading…</p></div>
     <div id="order" class="order card"></div>
+    </div>
   </div>
 </section>
 <div id="stickybar" class="stickybar" hidden><div class="wrap"><span class="sum"></span><button class="btn btn-light" type="button">Review &amp; checkout</button></div></div>

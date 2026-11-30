@@ -235,7 +235,9 @@
       : el("p", { class: "empty", text: "Nothing in your order yet. Build a size above and add it; you can add several sizes and they ship together." });
 
     root.replaceChildren(
+      el("p", { class: "kicker", text: "Order summary" }),
       el("h3", { text: "Your order" }),
+      el("p", { class: "sub", text: `Priced per ${p.sold_as.label} · made to order, ships in ${cfg.store.lead_time_days || "2–4"} business days` }),
       table,
       cart.length ? el("div", { class: "totals" }, [
         el("div", {}, [el("span", { class: "l", text: `${t.units} × ${p.sold_as.label}` }), el("span", { class: "r", text: money(t.subtotal) })]),
@@ -248,6 +250,11 @@
         checkoutBtn,
       ]) : null,
       errEl,
+      el("ul", { class: "trust" }, [
+        el("li", { text: `Made to order in ${cfg.store.ships_from || "Texas"}, ships in ${cfg.store.lead_time_days || "2–4"} business days` }),
+        el("li", { text: "Wrong size or a defect? Email a photo within 30 days and we'll reprint it" }),
+        el("li", { text: "Secure payment through Stripe. No account needed to order" }),
+      ]),
     );
 
     const bar = $("#stickybar");
