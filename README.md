@@ -2,7 +2,7 @@
 
 LiftNest is the standalone web store for the Etsy shop [WorldOfGreatWonders](https://www.etsy.com/shop/WorldOfGreatWonders). It takes its own payments, costs $0/month to run, and keeps Etsy as a second channel.
 
-- `site/` — storefront (plain HTML/CSS/JS, no build step). `index.html`: header with a menu, an intro to the risers with the listing photos and a Configure button, then the configurator (pocket size with a fit finder, lift height, quantity), an order table and a sticky checkout bar. `colored.html`: the same with a color step. `admin.html`: order list for admin accounts. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
+- `site/` — storefront (plain HTML/CSS/JS, no build step). `index.html`: header with Black risers, Sign in and a cart icon, an intro to the risers with the listing photos and a Configure button, then the configurator (pocket size with a fit finder, lift height, quantity), an order table and a sticky checkout bar. `admin.html`: order list for admin accounts. Everything it offers comes from `site/risers.json`: the pocket sizes, lift heights and the price for every combination, finishes, shipping, limits and the spec table.
 - `functions/api/[[path]].ts` — a Cloudflare Pages Function that handles every `/api/*` route using the code in `src/`: Stripe Checkout sessions, the Stripe webhook that records orders, sign-in, the admin API and the public config endpoint.
 
 **What it connects to**

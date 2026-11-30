@@ -52,6 +52,7 @@
   let signedIn = false, syncTimer = null;
   const persist = () => {
     try { localStorage.setItem("liftnest-order", JSON.stringify(cart)); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("liftnest:cart"));
     if (!signedIn) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => { fetch("/api/cart", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ cart }) }).catch(() => {}); }, 400);
@@ -71,7 +72,7 @@
       cart = merged.slice(0, cfg.product.max_lines);
       renderOrder();
       if (changed || server.length !== merged.length) persist();
-      else { try { localStorage.setItem("liftnest-order", JSON.stringify(cart)); } catch (e) {} }
+      else { try { localStorage.setItem("liftnest-order", JSON.stringify(cart)); } catch (e) {} document.dispatchEvent(new CustomEvent("liftnest:cart")); }
     } catch (e) { /* offline: local cart still works */ }
   }
 
@@ -287,6 +288,7 @@
     const root = $("#receipt");
     if (!root) return;
     try { localStorage.removeItem("liftnest-order"); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("liftnest:cart"));
     fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).then((me) => { if (me && me.email) fetch("/api/cart", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ cart: [] }) }); }).catch(() => {});
     const id = new URLSearchParams(location.search).get("session_id");
     if (!id) return;

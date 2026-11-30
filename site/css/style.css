@@ -58,19 +58,22 @@ h1, h2, h3, h4 { font-family: var(--head); font-weight: 600; letter-spacing: -.0
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 600 22px/1.1 var(--head); }
 .brand small { display: block; font: 500 11px/1.2 var(--body); color: var(--muted); letter-spacing: .02em; }
 .brand .mark { width: 36px; height: 36px; border-radius: 9px; background: var(--dark); display: grid; place-items: center; flex: none; }
-nav { display: flex; align-items: center; gap: 22px; }
+nav { display: flex; align-items: center; gap: 4px 24px; }
 nav a { text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 500; }
 nav a:hover { color: var(--accent); }
-@media (max-width: 720px) { .brand small { display: none; } }
+@media (max-width: 720px) { .brand small { display: none; } nav { gap: 14px; } nav a { font-size: 14px; } }
+.cart-btn { position: relative; width: 42px; height: 42px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.cart-btn:hover, .cart-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.cart-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 700 12px/20px var(--body); text-align: center; }
+.cart-panel { position: absolute; right: 20px; top: calc(100% - 8px); width: min(360px, calc(100vw - 40px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.12); padding: 16px; z-index: 40; display: grid; gap: 10px; }
+.cart-panel h4 { font-size: 18px; }
+.cart-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cart-lines li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.cart-lines .d { color: var(--muted); font-size: 12px; }
+.cart-lines .p { white-space: nowrap; font-weight: 600; }
+.cart-sub { display: flex; justify-content: space-between; font-size: 15px; }
+.cart-panel .btn { justify-self: stretch; }
 .site-header .wrap { position: relative; }
-.menu-btn { width: 42px; height: 42px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); cursor: pointer; display: grid; place-items: center; gap: 0; padding: 0; }
-.menu-btn span { display: block; width: 18px; height: 2px; background: var(--ink); border-radius: 2px; margin: 2px 0; }
-.menu-btn:hover, .menu-btn[aria-expanded="true"] { border-color: var(--accent); }
-.menu { position: absolute; right: 20px; top: calc(100% - 8px); min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.12); padding: 6px; z-index: 40; display: grid; }
-.menu a { display: block; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: var(--ink); font-weight: 500; font-size: 15px; }
-.menu a:hover { background: var(--accent-soft); color: var(--accent-dark); }
-.menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
-.menu .who { display: block; padding: 4px 12px 2px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orders { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .orders th { text-align: left; font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 12px 10px; border-bottom: 1px solid var(--line); }
 .orders td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
