@@ -125,6 +125,9 @@ nav a:hover { color: var(--accent); }
 .card-head .meta { font-size: 13px; color: var(--muted); }
 .card .help { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 .finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 12px 14px; background: var(--accent-soft); border-radius: 8px; margin-bottom: 14px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tab { border: 1.5px solid var(--line-strong); background: var(--surface); border-radius: 8px; padding: 9px 14px; font: 600 14px var(--head); cursor: pointer; color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .field .unit-wrap { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 12px; }
 .field input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; font: inherit; color: inherit; }

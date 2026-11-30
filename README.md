@@ -46,7 +46,7 @@ npm run dev                      # http://localhost:8788
 4. **Deploy.** `npm run deploy` prints the `liftnest.pages.dev` URL. The site and API are live there.
 5. **Webhook.** In Stripe *Developers → Webhooks* add an endpoint `https://<your-url>/api/stripe-webhook` for the event `checkout.session.completed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET` and deploy again.
 6. **Test.** Place a $1 order with a real card, confirm the order appears in KV (*Workers & Pages → KV → ORDERS*) and the email arrives, then refund it in Stripe.
-7. **Admin sign-in.** Add the secret `ADMIN_PASSWORD` (Pages project → *Settings → Variables and Secrets*, or `npx wrangler pages secret put ADMIN_PASSWORD`). The addresses in `ADMIN_EMAILS` in `wrangler.toml` can then sign in from the menu with that password and see the Orders page. Nobody else can sign in; buyers don't need an account. Optionally add `SESSION_SECRET` (a long random string) to sign login cookies with a separate key.
+7. **Accounts and admin sign-in.** Add two secrets (Pages project → *Settings → Variables and Secrets*, or `npx wrangler pages secret put NAME`): `SESSION_SECRET`, a long random string that signs login cookies, and `ADMIN_PASSWORD`, the password the addresses in `ADMIN_EMAILS` (in `wrangler.toml`) sign in with to reach the Orders page. Buyers can create their own account from the menu (email + password, hashed with PBKDF2 and stored in KV); it saves their cart to the account so it follows them across devices, and shows their past orders. Checkout works without an account too.
 8. **Domain (optional).** Buy one at Cloudflare Registrar, then in the Pages project's *Custom domains* tab add it. Nothing in the code changes; URLs are derived from the request origin.
 
 ## Day-to-day
@@ -71,6 +71,9 @@ Three ways, all free:
 3. **Price changes.** Edit `price_cents` in `site/risers.json`.
 
 Stripe does not allow an automatic coupon and a typed promo code on the same checkout, so when an automatic rule matches, the promo-code box is not shown.
+
+### Customer accounts
+Stored in the same KV namespace under `user:<email>` with a salted PBKDF2 password hash and the saved cart. The cart on a device merges with the account's cart at sign-in and is kept current as it changes; it is cleared after a successful checkout. The Account page lists orders placed with that email. Admin addresses cannot create accounts; they sign in with `ADMIN_PASSWORD`.
 
 ### Orders
 Sign in from the menu with an admin address and the admin password, then open *Admin* for the order list: date, customer, shipping address, each size ordered, total, and a Fulfilled checkbox. Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every line's pocket size, lift, finish, quantity and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.

@@ -26,5 +26,5 @@ ADMIN_EMAILS = "bsj0526@gmail.com,djthebest53@gmail.com"
 #   STRIPE_SECRET_KEY      sk_live_... or sk_test_...
 #   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint you register
 #   RESEND_API_KEY         optional, for order emails
+#   SESSION_SECRET         a long random string that signs login cookies for all accounts (openssl rand -hex 32)
 #   ADMIN_PASSWORD         the password the ADMIN_EMAILS accounts sign in with
-#   SESSION_SECRET         optional; a long random string that signs login cookies (derived from ADMIN_PASSWORD if unset)

@@ -8,6 +8,7 @@ import { handleStripeWebhook } from "./webhook";
 import { automaticDiscount, discountCents, publicRules } from "./discounts";
 import { handleAuth } from "./auth";
 import { handleAdmin } from "./admin";
+import { handleAccounts } from "./accounts";
 
 const cfg = configJson as unknown as RiserConfig;
 const discounts = discountsJson as unknown as Discounts;
@@ -27,6 +28,8 @@ export default {
       if (auth) return auth;
       const admin = await handleAdmin(env, request, path);
       if (admin) return admin;
+      const acct = await handleAccounts(env, request, path, cfg);
+      if (acct) return acct;
 
       // Everything the configurator needs: pricing tables, colors, extras, shipping, and the visible discount rules.
       if (path === "/api/config" && request.method === "GET") {
