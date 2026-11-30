@@ -10,11 +10,9 @@ export interface Env {
   STRIPE_API_BASE?: string;
   STRIPE_TAX_RATE_ID?: string;
   STRIPE_AUTOMATIC_TAX?: string;
-  SESSION_SECRET: string;
+  SESSION_SECRET?: string;
   ADMIN_EMAILS?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  AUTH_DEV_EMAIL?: string;
+  ADMIN_PASSWORD?: string;
 }
 
 /** The only part of the execution context the handler uses; Workers and Pages Functions both provide it. */

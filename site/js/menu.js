@@ -11,7 +11,7 @@
   const here = location.pathname + location.search;
   const auth = document.getElementById("menu-auth");
   const admin = document.getElementById("menu-admin");
-  if (auth) auth.href = "/api/auth/login?return_to=" + encodeURIComponent(here);
+  if (auth) auth.href = "/signin?return_to=" + encodeURIComponent(here);
   fetch("/api/auth/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((me) => {
     if (!me) return;
     document.dispatchEvent(new CustomEvent("liftnest:auth", { detail: me }));

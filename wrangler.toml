@@ -19,15 +19,12 @@ STRIPE_TAX_RATE_ID = ""
 # Order notification email. Needs the RESEND_API_KEY secret.
 ORDER_EMAIL_TO = ""
 ORDER_EMAIL_FROM = "orders@example.com"
-# Accounts that see the Admin section after signing in with Google (comma-separated).
+# Accounts that can sign in (with the ADMIN_PASSWORD secret) and see the Admin section. Comma-separated.
 ADMIN_EMAILS = "bsj0526@gmail.com,djthebest53@gmail.com"
-# Google OAuth client ID (console.cloud.google.com > APIs & Services > Credentials > OAuth client, type Web application).
-# Authorized redirect URI: https://<your-domain>/api/auth/callback
-GOOGLE_CLIENT_ID = ""
 
 # Secrets (set with `npx wrangler pages secret put NAME`, never in this file):
 #   STRIPE_SECRET_KEY      sk_live_... or sk_test_...
 #   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint you register
 #   RESEND_API_KEY         optional, for order emails
-#   SESSION_SECRET         any long random string; signs login cookies (openssl rand -hex 32)
-#   GOOGLE_CLIENT_SECRET   from the same OAuth client as GOOGLE_CLIENT_ID
+#   ADMIN_PASSWORD         the password the ADMIN_EMAILS accounts sign in with
+#   SESSION_SECRET         optional; a long random string that signs login cookies (derived from ADMIN_PASSWORD if unset)

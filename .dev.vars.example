@@ -3,7 +3,4 @@ STRIPE_SECRET_KEY=sk_test_xxx
 STRIPE_WEBHOOK_SECRET=whsec_xxx
 RESEND_API_KEY=
 ORDER_EMAIL_TO=you@example.com
-SESSION_SECRET=dev-secret-change-me
-# Local shortcut: skips Google and signs you in as this address. Never set in production.
-AUTH_DEV_EMAIL=bsj0526@gmail.com
-GOOGLE_CLIENT_SECRET=
+ADMIN_PASSWORD=change-me

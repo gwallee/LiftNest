@@ -12,7 +12,6 @@ LiftNest is the standalone web store for the Etsy shop [WorldOfGreatWonders](htt
 | [Cloudflare Pages](https://pages.cloudflare.com) + Pages Functions + KV | Hosting the site, the API, and the order log | Free tier (100k Function requests/day) |
 | [Stripe Checkout](https://stripe.com/payments/checkout) | Payment page, cards, Apple Pay, Google Pay, promo codes, coupons, receipts | 2.9% + 30¢ per sale, no monthly fee |
 | [Resend](https://resend.com) (optional) | Email you when an order comes in | Free tier (3,000/month) |
-| Google Sign-In (optional) | The Sign in item in the menu; admin accounts get the Orders page | Free |
 | Etsy | "Shop on Etsy instead" link on each product. Listing/stock sync is a later step (see the handoff doc). | — |
 
 Prices are read only from `site/risers.json` on the server. Anything the browser sends about money is ignored.
@@ -47,12 +46,7 @@ npm run dev                      # http://localhost:8788
 4. **Deploy.** `npm run deploy` prints the `liftnest.pages.dev` URL. The site and API are live there.
 5. **Webhook.** In Stripe *Developers → Webhooks* add an endpoint `https://<your-url>/api/stripe-webhook` for the event `checkout.session.completed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET` and deploy again.
 6. **Test.** Place a $1 order with a real card, confirm the order appears in KV (*Workers & Pages → KV → ORDERS*) and the email arrives, then refund it in Stripe.
-7. **Sign-in and the Admin page (optional).** In [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services → Credentials → Create credentials → OAuth client ID*, type *Web application*, add `https://<your-url>/api/auth/callback` as an authorized redirect URI. Put the client ID in `GOOGLE_CLIENT_ID` in `wrangler.toml`, then:
-   ```bash
-   npx wrangler pages secret put GOOGLE_CLIENT_SECRET
-   npx wrangler pages secret put SESSION_SECRET      # any long random string, e.g. openssl rand -hex 32
-   ```
-   `ADMIN_EMAILS` in `wrangler.toml` lists the Google accounts that see the Admin item and `/admin`. Everyone else can sign in but sees nothing extra. Locally, `AUTH_DEV_EMAIL` in `.dev.vars` skips Google and signs you in as that address.
+7. **Admin sign-in.** Add the secret `ADMIN_PASSWORD` (Pages project → *Settings → Variables and Secrets*, or `npx wrangler pages secret put ADMIN_PASSWORD`). The addresses in `ADMIN_EMAILS` in `wrangler.toml` can then sign in from the menu with that password and see the Orders page. Nobody else can sign in; buyers don't need an account. Optionally add `SESSION_SECRET` (a long random string) to sign login cookies with a separate key.
 8. **Domain (optional).** Buy one at Cloudflare Registrar, then in the Pages project's *Custom domains* tab add it. Nothing in the code changes; URLs are derived from the request origin.
 
 ## Day-to-day
@@ -79,7 +73,7 @@ Three ways, all free:
 Stripe does not allow an automatic coupon and a typed promo code on the same checkout, so when an automatic rule matches, the promo-code box is not shown.
 
 ### Orders
-Sign in from the menu with an admin account and open *Admin* for the order list: date, customer, shipping address, each size ordered, total, and a Fulfilled checkbox. Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every line's pocket size, lift, finish, quantity and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
+Sign in from the menu with an admin address and the admin password, then open *Admin* for the order list: date, customer, shipping address, each size ordered, total, and a Fulfilled checkbox. Each paid checkout is stored in the `ORDERS` KV namespace as `order:<session id>` with every line's pocket size, lift, finish, quantity and notes, plus the shipping address and totals, and emailed to `ORDER_EMAIL_TO` in a print-ready format. Stripe's dashboard remains the place for refunds and receipts. Ship with [Pirate Ship](https://www.pirateship.com) for commercial USPS rates.
 
 ### Sales tax
 `STRIPE_AUTOMATIC_TAX = "true"` turns on Stripe Tax (0.5% per transaction). For a flat Texas rate instead, create a Tax Rate in Stripe and put its id in `STRIPE_TAX_RATE_ID`. Leave both empty for no tax.
