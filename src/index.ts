@@ -22,7 +22,22 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     try {
-      if (path === "/api/health") return json({ ok: true, updated: cfg.updated });
+      // Which settings the live deployment can see (true/false only, never values). Open /api/health to check a setup step.
+      if (path === "/api/health") {
+        return json({
+          ok: true,
+          updated: cfg.updated,
+          configured: {
+            kv_orders: !!env.ORDERS,
+            stripe_secret_key: !!env.STRIPE_SECRET_KEY,
+            stripe_webhook_secret: !!env.STRIPE_WEBHOOK_SECRET,
+            session_secret: !!env.SESSION_SECRET,
+            admin_password: !!env.ADMIN_PASSWORD,
+            admin_emails: !!env.ADMIN_EMAILS,
+            resend_api_key: !!env.RESEND_API_KEY,
+          },
+        });
+      }
 
       const auth = await handleAuth(env, request, path);
       if (auth) return auth;
