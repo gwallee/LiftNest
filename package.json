@@ -8,7 +8,8 @@
     "deploy": "wrangler pages deploy site",
     "build:functions": "wrangler pages functions build --outdir .pages-build",
     "check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "models": "python3 tools/riser_variants.py models/reference/riser.stl --all"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",

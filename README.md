@@ -81,6 +81,16 @@ Sign in with an admin account, then open *Admin* in the top bar for the order li
 ### Sales tax
 `STRIPE_AUTOMATIC_TAX = "true"` turns on Stripe Tax (0.5% per transaction). For a flat Texas rate instead, create a Tax Rate in Stripe and put its id in `STRIPE_TAX_RATE_ID`. Leave both empty for no tax.
 
+## Model variants (STL)
+`tools/riser_variants.py` turns the one riser you print today into a model for every pocket size and lift height in the configurator. Put the reference STL at `models/reference/riser.stl` (2.25" × 2.25" pocket, 4" lift; pass `--ref-pocket` / `--ref-lift` if different) and run:
+
+```bash
+npm run models                 # all 52 sizes → models/generated/
+python3 tools/riser_variants.py models/reference/riser.stl --pocket 3.00 --lift 2
+```
+
+It does not scale the mesh. The walls, lip and base flare slide outward and keep their exact profile; the pocket block (floor plate, pocket, lip) moves up or down with the lift; only the floor and the underside ribs stretch. Two assumptions you can override: the floor plate is 0.25" thick (`--floor-thickness`) and the base flange ends below 0.5" (`--z-split`). Inches or millimetres are detected automatically. Open a generated file in your slicer and check one size before printing a batch.
+
 ## Still open (from the handoff doc)
 - Domain name
 - Flat Texas tax vs Stripe Tax
