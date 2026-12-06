@@ -1,6 +1,7 @@
 import type { Env } from "./types";
 import { currentSession, isAdmin } from "./auth";
 import type { StoredOrder } from "./webhook";
+import { REFERENCE_MODEL_B64, REFERENCE_MODEL_NAME, REFERENCE_MODEL_SIZE } from "./reference-model";
 
 const url = (r: Request) => new URL(r.url);
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -19,13 +20,20 @@ export async function handleAdmin(env: Env, request: Request, path: string): Pro
     return json({ orders: rows, more: !list.list_complete });
   }
 
-  // Reference 3D model (3MF or STL) for the in-browser variant generator. Stored in KV, served only to admins.
+  // Reference 3D model (3MF or STL) for the in-browser variant generator. The one in the repo is built in;
+  // an upload stored in KV replaces it. Served only to admins.
   if (path === "/api/admin/model") {
     if (request.method === "GET") {
-      const meta = (await env.ORDERS.get("model:reference:meta", "json")) as { name: string; size: number; uploaded: string } | null;
+      const uploaded = (await env.ORDERS.get("model:reference:meta", "json")) as { name: string; size: number; uploaded: string } | null;
+      const meta = uploaded ? { ...uploaded, source: "uploaded" } : { name: REFERENCE_MODEL_NAME, size: REFERENCE_MODEL_SIZE, uploaded: null, source: "built-in" };
       if (url(request).searchParams.get("meta") === "1") return json({ model: meta });
-      const bytes = await env.ORDERS.get("model:reference", "arrayBuffer");
-      if (!bytes || !meta) return json({ error: "No reference model uploaded yet" }, 404);
+      let bytes: ArrayBuffer | null = uploaded ? await env.ORDERS.get("model:reference", "arrayBuffer") : null;
+      if (!bytes) {
+        const bin = atob(REFERENCE_MODEL_B64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        bytes = u8.buffer;
+      }
       return new Response(bytes, { headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${meta.name}"`, "cache-control": "private, no-store" } });
     }
     if (request.method === "PUT") {

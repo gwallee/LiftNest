@@ -37,14 +37,14 @@
     if (q.get("pocket") && cfg.pocket_sizes_in.includes(q.get("pocket"))) pocketSel.value = q.get("pocket");
     if (q.get("lift")) liftSel.value = q.get("lift");
     const file = el("input", { type: "file", accept: ".3mf,.stl", id: "ref-file" });
-    const upBtn = el("button", { class: "btn btn-outline btn-sm", type: "button", text: meta ? "Replace reference" : "Upload reference", onclick: async () => {
+    const upBtn = el("button", { class: "btn btn-outline btn-sm", type: "button", text: "Replace reference", onclick: async () => {
       const f = file.files[0]; if (!f) { status("Choose a .3mf or .stl file first."); return; }
       upBtn.disabled = true; status("Uploading…");
       const r = await fetch(`/api/admin/model?name=${encodeURIComponent(f.name)}`, { method: "PUT", body: await f.arrayBuffer() });
       const data = await r.json().catch(() => ({}));
       upBtn.disabled = false;
       if (!r.ok) { status(data.error || "Upload failed."); return; }
-      meta = data.model; document.getElementById("ref-meta").textContent = `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · uploaded ${new Date(meta.uploaded).toLocaleDateString()}`;
+      meta = { ...data.model, source: "uploaded" }; document.getElementById("ref-meta").textContent = `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · uploaded ${new Date(meta.uploaded).toLocaleDateString()}`;
       loadReference();
     } });
     const genBtn = el("button", { id: "gen-btn", class: "btn btn-primary", type: "button", text: "Generate & download STL", disabled: true, onclick: () => {
@@ -62,15 +62,15 @@
     root.replaceChildren(
       el("div", { class: "card", style: "margin-bottom:14px" }, [
         el("h3", { text: "Reference model" }),
-        el("p", { class: "muted", style: "margin:4px 0 10px", text: `The riser you print today: ${REF.pocket}" × ${REF.pocket}" pocket, ${REF.lift}" lift. Upload it once as a 3MF or STL; it is stored privately and only admins can download it.` }),
-        el("p", { id: "ref-meta", class: "hint", text: meta ? `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · uploaded ${new Date(meta.uploaded).toLocaleDateString()}` : "No reference uploaded yet." }),
+        el("p", { class: "muted", style: "margin:4px 0 10px", text: `The riser you print today: ${REF.pocket}" × ${REF.pocket}" pocket, ${REF.lift}" lift. The repo's riser.3mf is built in; upload a 3MF or STL here only to replace it. Either way it is private to admins.` }),
+        el("p", { id: "ref-meta", class: "hint", text: meta ? `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · ${meta.source === "uploaded" ? "uploaded " + new Date(meta.uploaded).toLocaleDateString() : "built in from the repo"}` : "No reference available." }),
         el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px" }, [file, upBtn]),
       ]),
       el("div", { class: "card" }, [
         el("h3", { text: "Generate a size" }),
         el("p", { class: "muted", style: "margin:4px 0 12px", text: "Walls, lip, foot and floor plate keep their thickness; the pocket opening and the lift come out exactly as chosen. Open the file in Bambu Studio and print." }),
         el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center" }, [pocketSel, liftSel, genBtn]),
-        el("p", { id: "model-status", class: "hint", style: "margin-top:10px", text: meta ? "" : "Upload the reference first." }),
+        el("p", { id: "model-status", class: "hint", style: "margin-top:10px", text: "" }),
       ]),
     );
   }
