@@ -19,7 +19,7 @@ STRIPE_TAX_RATE_ID = ""
 # Order notification email. Needs the RESEND_API_KEY secret.
 ORDER_EMAIL_TO = ""
 ORDER_EMAIL_FROM = "orders@example.com"
-# Accounts that can sign in (with the ADMIN_PASSWORD secret) and see the Admin section. Comma-separated.
+# Accounts that see the Admin section once they have created an account and signed in. Comma-separated.
 ADMIN_EMAILS = "bsj0526@gmail.com,djthebest53@gmail.com"
 
 # Secrets (set with `npx wrangler pages secret put NAME`, never in this file):
@@ -27,4 +27,3 @@ ADMIN_EMAILS = "bsj0526@gmail.com,djthebest53@gmail.com"
 #   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint you register
 #   RESEND_API_KEY         optional, for order emails
 #   SESSION_SECRET         a long random string that signs login cookies for all accounts (openssl rand -hex 32)
-#   ADMIN_PASSWORD         the password the ADMIN_EMAILS accounts sign in with

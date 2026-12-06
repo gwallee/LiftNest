@@ -32,7 +32,6 @@ export default {
             stripe_secret_key: !!env.STRIPE_SECRET_KEY,
             stripe_webhook_secret: !!env.STRIPE_WEBHOOK_SECRET,
             session_secret: !!env.SESSION_SECRET,
-            admin_password: !!env.ADMIN_PASSWORD,
             admin_emails: !!env.ADMIN_EMAILS,
             resend_api_key: !!env.RESEND_API_KEY,
           },

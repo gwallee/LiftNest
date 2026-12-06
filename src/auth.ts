@@ -64,21 +64,13 @@ export function isAdmin(env: Env, email: string | null | undefined): boolean {
   return !!email && adminEmails(env).includes(email.toLowerCase());
 }
 
-/** Key used to sign session cookies: SESSION_SECRET if set, otherwise derived from ADMIN_PASSWORD. */
+/** Key used to sign session cookies. */
 export function sessionKey(env: Env): string {
-  return env.SESSION_SECRET || (env.ADMIN_PASSWORD ? `session:${env.ADMIN_PASSWORD}` : "");
+  return env.SESSION_SECRET || "";
 }
 
 export async function currentSession(env: Env, request: Request): Promise<Session | null> {
   return verify<Session>(sessionKey(env), readCookie(request, SESSION_COOKIE));
-}
-
-/** Email + password check. Only addresses in ADMIN_EMAILS can sign in, with the shared ADMIN_PASSWORD. */
-export function checkCredentials(env: Env, email: unknown, password: unknown): string | null {
-  if (typeof email !== "string" || typeof password !== "string" || !env.ADMIN_PASSWORD) return null;
-  const e = email.trim().toLowerCase();
-  if (!isAdmin(env, e)) return null;
-  return safeEqual(password, env.ADMIN_PASSWORD) ? e : null;
 }
 
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -103,11 +95,9 @@ export async function handleAuth(env: Env, request: Request, path: string): Prom
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
     if (!sessionKey(env)) return json({ error: "Sign-in is not set up yet: add the SESSION_SECRET secret in Cloudflare." }, 503);
     const body: any = await request.json().catch(() => ({}));
-    const typed = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    // Admin addresses use the shared ADMIN_PASSWORD; everyone else has their own account.
-    const email = checkCredentials(env, typed, password) ?? ((typed && !isAdmin(env, typed) && (await loginUser(env, typed, password))) ? typed : null);
-    if (!email) return json({ error: "Wrong email or password." }, 401);
+    if (!email || !(await loginUser(env, email, password))) return json({ error: "Wrong email or password." }, 401);
     const token = await sign(sessionKey(env), { email, exp: Date.now() + SESSION_DAYS * 86400 * 1000 } satisfies Session);
     return json({ ok: true, email, admin: isAdmin(env, email) }, 200, { "Set-Cookie": setCookieHeader(token, secure) });
   }

@@ -72,13 +72,12 @@ export async function handleAccounts(env: Env, request: Request, path: string, c
     if (!validEmail(email)) return json({ error: "Enter a valid email address." }, 400);
     if (password.length < 8) return json({ error: "Use a password of at least 8 characters." }, 400);
     if (password.length > 200) return json({ error: "That password is too long." }, 400);
-    if (isAdmin(env, email)) return json({ error: "That address is reserved. Sign in instead." }, 400);
     if (await getUser(env, email)) return json({ error: "An account with that email already exists. Sign in instead." }, 409);
     const { salt, hash } = await hashPassword(password);
     const rec: UserRecord = { email, salt, hash, created: new Date().toISOString(), cart: sanitizeCart(cfg, body.cart) };
     await env.ORDERS.put(userKey(email), JSON.stringify(rec));
     const token = await sign(sessionKey(env), { email, exp: Date.now() + SESSION_DAYS * 86400 * 1000 });
-    return json({ ok: true, email, admin: false, cart: rec.cart }, 200, { "Set-Cookie": setCookieHeader(token, secure) });
+    return json({ ok: true, email, admin: isAdmin(env, email), cart: rec.cart }, 200, { "Set-Cookie": setCookieHeader(token, secure) });
   }
 
   if (path === "/api/cart") {

@@ -12,7 +12,6 @@ export interface Env {
   STRIPE_AUTOMATIC_TAX?: string;
   SESSION_SECRET?: string;
   ADMIN_EMAILS?: string;
-  ADMIN_PASSWORD?: string;
 }
 
 /** The only part of the execution context the handler uses; Workers and Pages Functions both provide it. */

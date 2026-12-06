@@ -8,7 +8,7 @@
   async function load() {
     const r = await fetch("/api/admin/orders", { cache: "no-store" });
     if (r.status === 401) { root.replaceChildren(el("p", {}, [document.createTextNode("Sign in to see orders. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/admin", text: "Sign in" })])); return; }
-    if (r.status === 403) { root.replaceChildren(el("p", { text: "This account is not an admin. Sign in with an admin address from the menu." })); return; }
+    if (r.status === 403) { root.replaceChildren(el("p", { text: "This account is not an admin." })); return; }
     if (!r.ok) { root.replaceChildren(el("p", { text: "Could not load orders." })); return; }
     const { orders } = await r.json();
     if (!orders.length) { root.replaceChildren(el("p", { class: "muted", text: "No orders yet. Paid Stripe checkouts appear here once the webhook is set up." })); return; }

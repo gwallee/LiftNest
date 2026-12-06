@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { sign, verify, isAdmin, readCookie, checkCredentials, sessionKey } from "../src/auth";
+import { sign, verify, isAdmin, readCookie, sessionKey } from "../src/auth";
 import type { Env } from "../src/types";
 
-const env = { ADMIN_EMAILS: "bsj0526@gmail.com, djthebest53@gmail.com", SESSION_SECRET: "s3cret", ADMIN_PASSWORD: "hunter2!" } as Env;
+const env = { ADMIN_EMAILS: "bsj0526@gmail.com, djthebest53@gmail.com", SESSION_SECRET: "s3cret" } as Env;
 
 describe("session tokens", () => {
   it("round-trips and rejects tampering, wrong secret and expiry", async () => {
@@ -29,18 +29,10 @@ describe("admin check", () => {
   });
 });
 
-describe("credentials", () => {
-  it("accepts an admin email with the right password only", () => {
-    expect(checkCredentials(env, "BSJ0526@gmail.com ", "hunter2!")).toBe("bsj0526@gmail.com");
-    expect(checkCredentials(env, "bsj0526@gmail.com", "hunter2")).toBeNull();
-    expect(checkCredentials(env, "someone@gmail.com", "hunter2!")).toBeNull();
-    expect(checkCredentials(env, undefined, "hunter2!")).toBeNull();
-    expect(checkCredentials({ ...env, ADMIN_PASSWORD: "" }, "bsj0526@gmail.com", "")).toBeNull();
-  });
-  it("derives a cookie key from the password when SESSION_SECRET is unset", () => {
+describe("session key", () => {
+  it("is the SESSION_SECRET, or empty when unset", () => {
     expect(sessionKey(env)).toBe("s3cret");
-    expect(sessionKey({ ...env, SESSION_SECRET: undefined })).toBe("session:hunter2!");
-    expect(sessionKey({ ...env, SESSION_SECRET: undefined, ADMIN_PASSWORD: undefined })).toBe("");
+    expect(sessionKey({ ...env, SESSION_SECRET: undefined })).toBe("");
   });
 });
 

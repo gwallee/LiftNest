@@ -4,4 +4,3 @@ STRIPE_WEBHOOK_SECRET=whsec_xxx
 RESEND_API_KEY=
 ORDER_EMAIL_TO=you@example.com
 SESSION_SECRET=dev-secret-change-me
-ADMIN_PASSWORD=change-me
