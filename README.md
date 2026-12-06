@@ -82,14 +82,14 @@ Sign in with an admin account, then open *Admin* in the top bar for the order li
 `STRIPE_AUTOMATIC_TAX = "true"` turns on Stripe Tax (0.5% per transaction). For a flat Texas rate instead, create a Tax Rate in Stripe and put its id in `STRIPE_TAX_RATE_ID`. Leave both empty for no tax.
 
 ## Model variants (STL)
-`tools/riser_variants.py` turns the one riser you print today into a model for every pocket size and lift height in the configurator. Put the reference STL at `models/reference/riser.stl` (2.25" × 2.25" pocket, 4" lift; pass `--ref-pocket` / `--ref-lift` if different) and run:
+`tools/riser_variants.py` turns the one riser you print today into a model for every pocket size and lift height in the configurator. The reference is `models/reference/riser.3mf` (the Bambu Studio export: 2.25" × 2.25" pocket, 4" lift, 0.30" deep pocket; STL works too, and `--ref-pocket` / `--ref-lift` override the dimensions). Run:
 
 ```bash
-npm run models                 # all 52 sizes → models/generated/
-python3 tools/riser_variants.py models/reference/riser.stl --pocket 3.00 --lift 2
+npm run models                 # all 52 sizes → models/generated/ (STL, about 1.3 MB each)
+python3 tools/riser_variants.py models/reference/riser.3mf --pocket 3.00 --lift 2
 ```
 
-It does not scale the mesh. The walls, lip and base flare slide outward and keep their exact profile; the pocket block (floor plate, pocket, lip) moves up or down with the lift; only the floor and the underside ribs stretch. Two assumptions you can override: the floor plate is 0.25" thick (`--floor-thickness`) and the base flange ends below 0.5" (`--z-split`). Inches or millimetres are detected automatically. Open a generated file in your slicer and check one size before printing a batch.
+It does not scale the mesh. The walls, lip and base flare slide outward and keep their exact profile; the pocket block (floor plate, pocket, lip) moves up or down with the lift; only the floor and the underside ribs stretch. The floor plate thickness is measured from the model (1.5 mm on this one; `--floor-thickness` overrides) and the foot flare below 0.5" is kept as is (`--z-split`). Units come from the file. Open a generated file in your slicer and check one size before printing a batch.
 
 ## Still open (from the handoff doc)
 - Domain name

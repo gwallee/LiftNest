@@ -1,14 +1,11 @@
-Put the riser you print today here as `riser.stl` (binary or ASCII STL, inches or millimetres).
-
-The reference is assumed to be a 2.25" x 2.25" pocket with a 4" lift. If yours differs, pass
-`--ref-pocket` and `--ref-lift` to the script.
+The riser you print today, exported from Bambu Studio: riser.3mf (2.25" x 2.25" pocket, 4" lift, 0.30" deep pocket, 3.60" foot).
 
 Generate every size in the configurator:
 
-    python3 tools/riser_variants.py models/reference/riser.stl --all
+    npm run models
 
 or one size:
 
-    python3 tools/riser_variants.py models/reference/riser.stl --pocket 3.00 --lift 2
+    python3 tools/riser_variants.py models/reference/riser.3mf --pocket 3.00 --lift 2
 
-Output lands in models/generated/ as riser_<pocket>x<pocket>_<lift>in.stl.
+Output lands in models/generated/ as riser_<pocket>x<pocket>_<lift>in.stl (not committed; regenerate any time).

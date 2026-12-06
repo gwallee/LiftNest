@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate riser models for every pocket size and lift height from one reference STL.
+"""Generate riser models for every pocket size and lift height from one reference model (STL or 3MF).
 
 The reference model is the riser you print today (default: 2.25" x 2.25" pocket, 4" lift).
 Instead of scaling, which would change wall thickness, the mesh is split and shifted:
@@ -12,18 +12,43 @@ Instead of scaling, which would change wall thickness, the mesh is split and shi
     (the underside ribs) is scaled to the new lift; the flange below the split is untouched.
 
 Usage:
-  python3 tools/riser_variants.py models/reference/riser.stl --pocket 3.00 --lift 2
-  python3 tools/riser_variants.py models/reference/riser.stl --all        # every size in site/risers.json
+  python3 tools/riser_variants.py models/reference/riser.3mf --pocket 3.00 --lift 2
+  python3 tools/riser_variants.py models/reference/riser.3mf --all        # every size in site/risers.json
 Options:
   --ref-pocket 2.25 --ref-lift 4     dimensions of the reference model, inches
   --units auto|in|mm                 how the STL is measured (auto: a bounding box under 12 means inches)
   --z-split 0.5                      height of the split plane above the floor, inches
-  --floor-thickness 0.25             thickness of the pocket floor plate, inches
+  --floor-thickness auto             thickness of the pocket floor plate, inches (auto: measured under the pocket centre)
   --out models/generated             output folder
 """
-import argparse, json, math, os, struct, sys
+import argparse, json, math, os, re, struct, sys, zipfile
 
 MM_PER_IN = 25.4
+
+
+def read_3mf(path):
+    """Read every mesh in a 3MF package (Bambu/Prusa/Cura exports included). Units: the file says, usually mm."""
+    tris = []
+    unit = "millimeter"
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if not name.lower().endswith(".model"):
+                continue
+            xml = z.read(name).decode("utf-8", "replace")
+            m = re.search(r'<model[^>]*unit="([a-z]+)"', xml)
+            if m:
+                unit = m.group(1)
+            for mesh in re.findall(r"<mesh>.*?</mesh>", xml, flags=re.S):
+                verts = [(float(a), float(b), float(c)) for a, b, c in re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', mesh)]
+                for a, b, c in re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', mesh):
+                    tris.append((verts[int(a)], verts[int(b)], verts[int(c)]))
+    return tris, unit
+
+
+def read_model(path):
+    if path.lower().endswith(".3mf"):
+        return read_3mf(path)
+    return read_stl(path), None
 
 
 def read_stl(path):
@@ -60,6 +85,21 @@ def write_stl(path, tris, name="riser"):
             nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
             l = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
             f.write(struct.pack("<12fH", nx / l, ny / l, nz / l, *a, *b, *c, 0))
+
+
+def ray_hits(tris, px, py):
+    """Z values where a vertical line at (px, py) crosses the mesh, sorted."""
+    hits = set()
+    for (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) in tris:
+        d = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+        if abs(d) < 1e-12:
+            continue
+        l1 = ((y2 - y3) * (px - x3) + (x3 - x2) * (py - y3)) / d
+        l2 = ((y3 - y1) * (px - x3) + (x1 - x3) * (py - y3)) / d
+        l3 = 1 - l1 - l2
+        if min(l1, l2, l3) >= -1e-9:
+            hits.add(round(l1 * z1 + l2 * z2 + l3 * z3, 4))
+    return sorted(hits)
 
 
 def bbox(tris):
@@ -108,22 +148,39 @@ def main():
     ap.add_argument("--config", default=os.path.join(os.path.dirname(__file__), "..", "site", "risers.json"))
     ap.add_argument("--units", choices=["auto", "in", "mm"], default="auto")
     ap.add_argument("--z-split", type=float, default=0.5, help="inches above the floor")
-    ap.add_argument("--floor-thickness", type=float, default=0.25, help="pocket floor plate thickness, inches")
+    ap.add_argument("--floor-thickness", default="auto", help="pocket floor plate thickness in inches, or auto")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "models", "generated"))
     a = ap.parse_args()
 
-    tris = read_stl(a.reference)
+    tris, file_unit = read_model(a.reference)
     if not tris:
         sys.exit("No triangles found in " + a.reference)
     (x0, y0, z0), (x1, y1, z1) = bbox(tris)
     units = a.units
     if units == "auto":
-        units = "in" if max(x1 - x0, y1 - y0, z1 - z0) < 12 else "mm"
+        if file_unit:
+            units = "in" if file_unit == "inch" else "mm"
+        else:
+            units = "in" if max(x1 - x0, y1 - y0, z1 - z0) < 12 else "mm"
     k = 1.0 if units == "in" else MM_PER_IN
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     inner = a.ref_pocket / 2.0 * k - 0.001 * k   # pocket half-width; the pocket wall faces sit just outside it and shift
+
+    # Measure the pocket floor and the plate under it with a vertical line through the centre.
+    centre_hits = [(h - z0) / k for h in ray_hits(tris, cx, cy)]
+    floor_hits = [h for h in centre_hits if abs(h - a.ref_lift) < 0.05]
+    if not floor_hits:
+        print(f"warning: no surface found at {a.ref_lift}\" above the floor at the centre; centre crossings are {[round(h, 3) for h in centre_hits]}. Check --ref-lift.")
+    if a.floor_thickness == "auto":
+        below = [h for h in centre_hits if h < a.ref_lift - 0.02]
+        floor_thickness = round(a.ref_lift - max(below), 3) if below and floor_hits else 0.25
+        print(f"measured: pocket floor plate {floor_thickness}\" thick (centre crossings at {[round(h, 3) for h in centre_hits]} in)")
+    else:
+        floor_thickness = float(a.floor_thickness)
+    if floor_thickness > a.ref_lift - a.z_split:
+        floor_thickness = 0.25
     z_split = z0 + a.z_split * k
-    z_floor = z0 + (a.ref_lift - a.floor_thickness) * k - 0.001 * k   # underside of the floor plate; it and everything above shift
+    z_floor = z0 + (a.ref_lift - floor_thickness) * k - 0.001 * k   # underside of the floor plate; it and everything above shift
     print(f"reference: {len(tris)} triangles, {units}, footprint {(x1-x0)/k:.3f} x {(y1-y0)/k:.3f} in, height {(z1-z0)/k:.3f} in")
     print(f"           pocket {a.ref_pocket}\" / lift {a.ref_lift}\" -> wall+lip allowance {((x1-x0)/k - a.ref_pocket):.3f} in, pocket depth {((z1-z0)/k - a.ref_lift):.3f} in")
 
@@ -139,7 +196,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     for pocket, lift in targets:
         dz_in = lift - a.ref_lift
-        if a.ref_lift - a.floor_thickness - a.z_split + dz_in < 0.05:
+        if a.ref_lift - floor_thickness - a.z_split + dz_in < 0.05:
             print(f"skip {pocket:.2f} x {lift:g}: lift change {dz_in:+.2f} in would collapse the body below the pocket; lower --z-split")
             continue
         d = (pocket - a.ref_pocket) * k
