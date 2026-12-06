@@ -2,6 +2,7 @@ import type { Env } from "./types";
 import { currentSession, isAdmin } from "./auth";
 import type { StoredOrder } from "./webhook";
 
+const url = (r: Request) => new URL(r.url);
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 /** Routes under /api/admin/*. Admin session required. Returns null when the path is not an admin route. */
@@ -16,6 +17,28 @@ export async function handleAdmin(env: Env, request: Request, path: string): Pro
     const orders = (await Promise.all(list.keys.map((k) => env.ORDERS.get(k.name, "json")))) as (StoredOrder | null)[];
     const rows = orders.filter((o): o is StoredOrder => !!o).sort((a, b) => (a.created < b.created ? 1 : -1));
     return json({ orders: rows, more: !list.list_complete });
+  }
+
+  // Reference 3D model (3MF or STL) for the in-browser variant generator. Stored in KV, served only to admins.
+  if (path === "/api/admin/model") {
+    if (request.method === "GET") {
+      const meta = (await env.ORDERS.get("model:reference:meta", "json")) as { name: string; size: number; uploaded: string } | null;
+      if (url(request).searchParams.get("meta") === "1") return json({ model: meta });
+      const bytes = await env.ORDERS.get("model:reference", "arrayBuffer");
+      if (!bytes || !meta) return json({ error: "No reference model uploaded yet" }, 404);
+      return new Response(bytes, { headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${meta.name}"`, "cache-control": "private, no-store" } });
+    }
+    if (request.method === "PUT") {
+      const name = (url(request).searchParams.get("name") || "riser.3mf").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
+      if (!/\.(3mf|stl)$/i.test(name)) return json({ error: "Upload a .3mf or .stl file" }, 400);
+      const bytes = await request.arrayBuffer();
+      if (bytes.byteLength < 100 || bytes.byteLength > 20 * 1024 * 1024) return json({ error: "File must be between 100 bytes and 20 MB" }, 400);
+      const meta = { name, size: bytes.byteLength, uploaded: new Date().toISOString() };
+      await env.ORDERS.put("model:reference", bytes);
+      await env.ORDERS.put("model:reference:meta", JSON.stringify(meta));
+      return json({ ok: true, model: meta });
+    }
+    return json({ error: "Method not allowed" }, 405);
   }
 
   const m = path.match(/^\/api\/admin\/orders\/(cs_(?:test|live)_[A-Za-z0-9]+)\/fulfilled$/);

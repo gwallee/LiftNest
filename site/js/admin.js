@@ -21,12 +21,14 @@
           const cb = el("input", { type: "checkbox", "aria-label": "Fulfilled" });
           cb.checked = !!o.fulfilled;
           cb.addEventListener("change", async () => { cb.disabled = true; const res = await fetch(`/api/admin/orders/${encodeURIComponent(o.id)}/fulfilled`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ fulfilled: cb.checked }) }); if (!res.ok) cb.checked = !cb.checked; cb.disabled = false; tr.classList.toggle("done", cb.checked); });
-          const items = o.lines.length ? o.lines.map((l) => `${l.qty} × ${l.pocket_in}" pocket, ${l.lift_in}" lift, ${l.finish}${l.notes ? ` (${l.notes})` : ""}`) : o.stripe_items.map((i) => `${i.quantity} × ${i.description}`);
+          const items = o.lines.length
+            ? o.lines.map((l) => el("div", {}, [document.createTextNode(`${l.qty} × ${l.pocket_in}" pocket, ${l.lift_in}" lift, ${l.finish}${l.notes ? ` (${l.notes})` : ""} `), el("a", { href: `/models?pocket=${encodeURIComponent(l.pocket_in)}&lift=${encodeURIComponent(l.lift_in)}`, class: "small", text: "STL" })]))
+            : o.stripe_items.map((i) => el("div", { text: `${i.quantity} × ${i.description}` }));
           const tr = el("tr", { class: o.fulfilled ? "done" : "" }, [
             el("td", { text: new Date(o.created).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) }),
             el("td", {}, [el("code", { text: o.id.slice(-8) })]),
             el("td", {}, [el("div", { text: o.customer.email || "" }), el("div", { class: "muted small", text: addr(o) })]),
-            el("td", {}, items.map((t) => el("div", { text: t }))),
+            el("td", {}, items),
             el("td", {}, [el("div", { text: money(o.amount_total, o.currency) }), o.amount_discount ? el("div", { class: "muted small", text: `incl. −${money(o.amount_discount, o.currency)} discount` }) : null]),
             el("td", {}, [cb]),
           ]);

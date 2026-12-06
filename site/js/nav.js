@@ -2,6 +2,7 @@
 (function () {
   const authLink = document.getElementById("nav-auth");
   const adminLink = document.getElementById("nav-admin");
+  const modelsLink = document.getElementById("nav-models");
   const btn = document.querySelector(".cart-btn");
   const panel = document.getElementById("cart-panel");
   const count = document.querySelector(".cart-count");
@@ -17,6 +18,7 @@
     document.dispatchEvent(new CustomEvent("liftnest:auth", { detail: me }));
     if (me.email && authLink) { authLink.textContent = "Account"; authLink.href = "/account"; authLink.title = me.email; }
     if (me.admin && adminLink) adminLink.hidden = false;
+    if (me.admin && modelsLink) modelsLink.hidden = false;
   }).catch(() => {});
 
   if (!btn || !panel) return;
