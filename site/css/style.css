@@ -79,10 +79,6 @@ nav a:hover { color: var(--accent); }
 .orders td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .orders tr.done td { color: var(--muted); }
 .orders .small { font-size: 12px; }
-.viewer-wrap { position: relative; margin-top: 14px; }
-.viewer { width: 100%; height: 420px; display: block; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, #f3eadc, #e9dcc7); cursor: grab; touch-action: none; }
-.viewer:active { cursor: grabbing; }
-.viewer-wrap .btn { position: absolute; right: 12px; top: 12px; }
 select { padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); font: inherit; color: inherit; }
 input[type="file"] { font: inherit; font-size: 14px; }
 .orders input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }

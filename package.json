@@ -9,8 +9,7 @@
     "build:functions": "wrangler pages functions build --outdir .pages-build",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "models": "python3 tools/riser_variants.py models/reference/riser.3mf --all",
-    "models:embed": "python3 tools/embed_reference.py"
+    "models": "python3 tools/riser_variants.py models/reference/riser.3mf --all"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",
