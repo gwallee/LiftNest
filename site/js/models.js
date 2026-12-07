@@ -13,9 +13,9 @@
     if (!me || !me.email) { fill(root, el("p", {}, [document.createTextNode("Sign in with an admin account to use the model generator. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/models", text: "Sign in" })])); return; }
     if (!me.admin) { fill(root, el("p", { text: "This account is not an admin." })); return; }
     cfg = await fetch("/api/config").then((r) => r.json());
-    meta = (await fetch("/api/admin/model?meta=1", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}))).model || null;
+    meta = (await fetch("/api/admin/model?meta=1", { cache: "no-store" }).then((r) => r.json()).catch(() => ({}))).model || { name: "riser.3mf" };
     render();
-    if (meta) loadReference();
+    loadReference();
   }
 
   async function loadReference() {
@@ -37,17 +37,6 @@
     const liftSel = el("select", { id: "lift", "aria-label": "Lift height" }, cfg.lift_heights_in.map((l) => el("option", { value: String(l), text: `${l}" lift` })));
     if (q.get("pocket") && cfg.pocket_sizes_in.includes(q.get("pocket"))) pocketSel.value = q.get("pocket");
     if (q.get("lift")) liftSel.value = q.get("lift");
-    const file = el("input", { type: "file", accept: ".3mf,.stl", id: "ref-file" });
-    const upBtn = el("button", { class: "btn btn-outline btn-sm", type: "button", text: "Replace reference", onclick: async () => {
-      const f = file.files[0]; if (!f) { status("Choose a .3mf or .stl file first."); return; }
-      upBtn.disabled = true; status("Uploading…");
-      const r = await fetch(`/api/admin/model?name=${encodeURIComponent(f.name)}`, { method: "PUT", body: await f.arrayBuffer() });
-      const data = await r.json().catch(() => ({}));
-      upBtn.disabled = false;
-      if (!r.ok) { status(data.error || "Upload failed."); return; }
-      meta = { ...data.model, source: "uploaded" }; document.getElementById("ref-meta").textContent = `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · uploaded ${new Date(meta.uploaded).toLocaleDateString()}`;
-      loadReference();
-    } });
     let current = null; // { tris, name, pocket, lift }
     const canvas = el("canvas", { class: "viewer", "aria-label": "3D preview, drag to rotate, scroll to zoom" });
     let viewer = null;
@@ -77,12 +66,6 @@
     const resetBtn = el("button", { class: "btn btn-outline btn-sm", type: "button", text: "Reset view", onclick: () => viewer && viewer.reset() });
     window.liftnestPreview = preview;
     fill(root, 
-      el("div", { class: "card", style: "margin-bottom:14px" }, [
-        el("h3", { text: "Reference model" }),
-        el("p", { class: "muted", style: "margin:4px 0 10px", text: `The riser you print today: ${REF.pocket}" × ${REF.pocket}" pocket, ${REF.lift}" lift. The repo's riser.3mf is built in; upload a 3MF or STL here only to replace it. Either way it is private to admins.` }),
-        el("p", { id: "ref-meta", class: "hint", text: meta ? `${meta.name} · ${(meta.size / 1024).toFixed(0)} KB · ${meta.source === "uploaded" ? "uploaded " + new Date(meta.uploaded).toLocaleDateString() : "built in from the repo"}` : "No reference available." }),
-        el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px" }, [file, upBtn]),
-      ]),
       el("div", { class: "card" }, [
         el("h3", { text: "Generate a size" }),
         el("p", { class: "muted", style: "margin:4px 0 12px", text: "Walls, lip, foot and floor plate keep their thickness; the pocket opening and the lift come out exactly as chosen. Open the file in Bambu Studio and print." }),

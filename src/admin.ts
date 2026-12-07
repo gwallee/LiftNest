@@ -20,33 +20,15 @@ export async function handleAdmin(env: Env, request: Request, path: string): Pro
     return json({ orders: rows, more: !list.list_complete });
   }
 
-  // Reference 3D model (3MF or STL) for the in-browser variant generator. The one in the repo is built in;
-  // an upload stored in KV replaces it. Served only to admins.
+  // Reference 3D model for the in-browser variant generator: the riser.3mf built into the site. Served only to admins.
   if (path === "/api/admin/model") {
-    if (request.method === "GET") {
-      const uploaded = (await env.ORDERS.get("model:reference:meta", "json")) as { name: string; size: number; uploaded: string } | null;
-      const meta = uploaded ? { ...uploaded, source: "uploaded" } : { name: REFERENCE_MODEL_NAME, size: REFERENCE_MODEL_SIZE, uploaded: null, source: "built-in" };
-      if (url(request).searchParams.get("meta") === "1") return json({ model: meta });
-      let bytes: ArrayBuffer | null = uploaded ? await env.ORDERS.get("model:reference", "arrayBuffer") : null;
-      if (!bytes) {
-        const bin = atob(REFERENCE_MODEL_B64);
-        const u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        bytes = u8.buffer;
-      }
-      return new Response(bytes, { headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${meta.name}"`, "cache-control": "private, no-store" } });
-    }
-    if (request.method === "PUT") {
-      const name = (url(request).searchParams.get("name") || "riser.3mf").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
-      if (!/\.(3mf|stl)$/i.test(name)) return json({ error: "Upload a .3mf or .stl file" }, 400);
-      const bytes = await request.arrayBuffer();
-      if (bytes.byteLength < 100 || bytes.byteLength > 20 * 1024 * 1024) return json({ error: "File must be between 100 bytes and 20 MB" }, 400);
-      const meta = { name, size: bytes.byteLength, uploaded: new Date().toISOString() };
-      await env.ORDERS.put("model:reference", bytes);
-      await env.ORDERS.put("model:reference:meta", JSON.stringify(meta));
-      return json({ ok: true, model: meta });
-    }
-    return json({ error: "Method not allowed" }, 405);
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    const meta = { name: REFERENCE_MODEL_NAME, size: REFERENCE_MODEL_SIZE };
+    if (url(request).searchParams.get("meta") === "1") return json({ model: meta });
+    const bin = atob(REFERENCE_MODEL_B64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Response(u8.buffer, { headers: { "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${meta.name}"`, "cache-control": "private, no-store" } });
   }
 
   const m = path.match(/^\/api\/admin\/orders\/(cs_(?:test|live)_[A-Za-z0-9]+)\/fulfilled$/);
