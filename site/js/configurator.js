@@ -1,5 +1,6 @@
 /* Build-a-set configurator: pocket size × lift height from the price matrix, finish, notes, quantity; order table; Stripe Checkout. */
 (function () {
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false));
   const $ = (sel, root) => (root || document).querySelector(sel);
   const el = (tag, attrs, children) => {
     const n = document.createElement(tag);
@@ -95,11 +96,11 @@
     document.querySelectorAll("[data-lift-max]").forEach((n) => (n.textContent = Math.max(...cfg.lift_heights_in) + '"'));
     document.querySelectorAll("[data-shipping]").forEach((n) => (n.textContent = cfg.shipping.per_unit_cents ? `${money(cfg.shipping.base_cents)} + ${money(cfg.shipping.per_unit_cents)} per ${p.sold_as.label}` : `${money(cfg.shipping.base_cents)} flat`));
     const specs = $("#specs");
-    if (specs) specs.replaceChildren(el("table", {}, cfg.specs.map(([k, v]) => el("tr", {}, [el("td", { text: k }), el("td", { text: v })]))));
+    if (specs) fill(specs, el("table", {}, cfg.specs.map(([k, v]) => el("tr", {}, [el("td", { text: k }), el("td", { text: v })]))));
     const banner = cfg.discounts.find((r) => r.banner);
     const bar = $("#salebar");
     if (bar && banner) {
-      bar.replaceChildren(el("b", { text: banner.label }), banner.detail ? el("span", { text: " · " + banner.detail }) : null, banner.code_display ? el("span", { class: "code", text: banner.code_display }) : null);
+      fill(bar, el("b", { text: banner.label }), banner.detail ? el("span", { text: " · " + banner.detail }) : null, banner.code_display ? el("span", { class: "code", text: banner.code_display }) : null);
       bar.hidden = false;
     }
     const dims = $("#dimensions");
@@ -107,7 +108,7 @@
     const gal = $("#gallery");
     if (gal) {
       const empty = el("div", { class: "empty", text: "Product photos go here: add the listing images to site/img/photos/ (see the README there)." });
-      gal.replaceChildren(empty);
+      fill(gal, empty);
       let remaining = (p.photos || []).length;
       (p.photos || []).forEach((src, i) => {
         const img = el("img", { src: "/" + src.replace(/^\//, ""), alt: i === 0 ? `${p.name} on a furniture leg` : `${p.name}, photo ${i + 1}` });
@@ -135,7 +136,7 @@
       const pk = pocketForLeg(leg);
       if (!pk) { result.innerHTML = `Legs over ${(parseFloat(cfg.pocket_sizes_in[cfg.pocket_sizes_in.length - 1]) - cfg.fit.clearance_in).toFixed(2)}" need a custom pocket. Tell us the size in the notes and we'll quote it.`; return; }
       cur.pocket = pk;
-      result.innerHTML = `${leg}" leg + ${cfg.fit.clearance_in}" clearance → <b>${pk}" pocket</b> selected below.`;
+      result.innerHTML = `${leg}" leg + ${cfg.fit.clearance_in}" clearance → <b>${pk} × ${pk} pocket</b> selected below.`;
       root.querySelectorAll('input[name="pocket"]').forEach((r) => (r.checked = r.value === pk));
       renderEach();
     } });
@@ -144,7 +145,7 @@
       return el("label", { class: "pocket" }, [
         el("input", { type: "radio", name: "pocket", value: pk, checked: cur.pocket === pk, onchange: () => { cur.pocket = pk; renderEach(); } }),
         el("span", { class: "sqwrap" }, [el("span", { class: "sq", style: `width:${size}px;height:${size}px` })]),
-        el("span", { class: "v", text: pk + '"' }),
+        el("span", { class: "v", text: `${pk} × ${pk}` }),
         el("span", { class: "p", text: `from ${money(price(pk, cfg.lift_heights_in[0]))}` }),
       ]);
     }));
@@ -206,11 +207,11 @@
 
     function renderEach() {
       const unit = price(cur.pocket, cur.lift);
-      eachEl.replaceChildren(el("b", { text: money(unit) }), document.createTextNode(`per ${p.sold_as.label}` + (cur.qty > 1 ? ` · ${money(unit * cur.qty)} for ${cur.qty}` : "")));
+      fill(eachEl, el("b", { text: money(unit) }), document.createTextNode(`per ${p.sold_as.label}` + (cur.qty > 1 ? ` · ${money(unit * cur.qty)} for ${cur.qty}` : "")));
       root.querySelectorAll("[data-lift-price]").forEach((n) => (n.textContent = money(price(cur.pocket, Number(n.dataset.liftPrice)))));
     }
 
-    root.replaceChildren(card1, card2, card3, card4);
+    fill(root, card1, card2, card3, card4);
     renderEach();
   }
 
@@ -227,7 +228,7 @@
       ? el("table", {}, [
           el("thead", {}, [el("tr", {}, [el("th", { text: "Size" }), el("th", { text: "Qty" }), el("th", { class: "r", text: "Price" }), el("th", {})])]),
           el("tbody", {}, cart.map((l, i) => el("tr", {}, [
-            el("td", {}, [el("div", { text: `${l.pocket}" pocket · ${l.lift}" lift` }), el("div", { class: "d", text: finishOf(l.finish).name }), l.notes ? el("div", { class: "d", text: l.notes }) : null]),
+            el("td", {}, [el("div", { text: `${l.pocket} × ${l.pocket} pocket · ${l.lift}" lift` }), el("div", { class: "d", text: finishOf(l.finish).name }), l.notes ? el("div", { class: "d", text: l.notes }) : null]),
             el("td", { text: `${l.qty} × ${p.sold_as.label}` }),
             el("td", { class: "r", text: money(price(l.pocket, l.lift) * l.qty) }),
             el("td", { class: "r" }, [el("button", { type: "button", text: "Remove", onclick: () => { cart.splice(i, 1); persist(); renderOrder(); } })]),
@@ -235,7 +236,7 @@
         ])
       : el("p", { class: "empty", text: "Nothing in your order yet. Build a size above and add it; you can add several sizes and they ship together." });
 
-    root.replaceChildren(
+    fill(root, 
       el("p", { class: "kicker", text: "Order summary" }),
       el("h3", { text: "Your order" }),
       el("p", { class: "sub", text: `Priced per ${p.sold_as.label} · made to order, ships in ${cfg.store.lead_time_days || "2–4"} business days` }),
@@ -296,7 +297,7 @@
       const r = await fetch(`/api/order-status?session_id=${encodeURIComponent(id)}`);
       if (!r.ok) return;
       const o = await r.json();
-      root.replaceChildren(
+      fill(root, 
         el("p", { text: `${o.unit_count ? o.unit_count + " × " + cfg.product.sold_as.label : "Your order"} — ${money(o.amount_total)} paid.` }),
         o.summary ? el("p", { class: "muted", text: o.summary.split(" | ").join("; ") }) : null,
         o.email ? el("p", { text: `Stripe has emailed a receipt to ${o.email}.` }) : null,

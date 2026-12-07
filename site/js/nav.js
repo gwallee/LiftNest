@@ -1,5 +1,6 @@
 /* Top bar: sign-in state, admin link, and the cart icon with its dropdown panel. */
 (function () {
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false));
   const authLink = document.getElementById("nav-auth");
   const adminLink = document.getElementById("nav-admin");
   const modelsLink = document.getElementById("nav-models");
@@ -48,14 +49,14 @@
     const cart = readCart();
     const unitLabel = (cfg && cfg.product.sold_as.label) || "set";
     if (!cart.length) {
-      panel.replaceChildren(el("p", { class: "muted", text: "Your cart is empty." }), el("a", { class: "btn btn-primary btn-sm", href: "/#configure", text: "Build a set" }));
+      fill(panel, el("p", { class: "muted", text: "Your cart is empty." }), el("a", { class: "btn btn-primary btn-sm", href: "/#configure", text: "Build a set" }));
       return;
     }
     const subtotal = cart.reduce((s, l) => s + price(l) * l.qty, 0);
-    panel.replaceChildren(
+    fill(panel, 
       el("h4", { text: "In your cart" }),
       el("ul", { class: "cart-lines" }, cart.map((l) => el("li", {}, [
-        el("div", {}, [el("div", { text: `${l.qty} × ${l.pocket}" pocket · ${l.lift}" lift` }), el("div", { class: "d", text: `${finishName(l.finish)} · ${unitLabel}` })]),
+        el("div", {}, [el("div", { text: `${l.qty} × ${l.pocket} × ${l.pocket} pocket · ${l.lift}" lift` }), el("div", { class: "d", text: `${finishName(l.finish)} · ${unitLabel}` })]),
         el("div", { class: "p", text: money(price(l) * l.qty) }),
       ]))),
       el("div", { class: "cart-sub" }, [el("span", { text: "Subtotal" }), el("b", { text: money(subtotal) })]),

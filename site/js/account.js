@@ -1,5 +1,6 @@
 /* Account page: who is signed in, saved cart, past orders, sign out. */
 (function () {
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false));
   const root = document.getElementById("account");
   if (!root) return;
   const money = (c, cur) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur || "USD" }).format(c / 100);
@@ -7,14 +8,14 @@
   async function load() {
     const me = await fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
     if (!me || !me.email) {
-      root.replaceChildren(el("p", {}, [document.createTextNode("You are not signed in. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/account", text: "Sign in or create an account" })]));
+      fill(root, el("p", {}, [document.createTextNode("You are not signed in. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/account", text: "Sign in or create an account" })]));
       return;
     }
     const [cartRes, ordersRes] = await Promise.all([fetch("/api/cart", { cache: "no-store" }), fetch("/api/account/orders", { cache: "no-store" })]);
     const cart = cartRes.ok ? (await cartRes.json()).cart || [] : [];
     const orders = ordersRes.ok ? (await ordersRes.json()).orders || [] : [];
     const sets = cart.reduce((s, l) => s + l.qty, 0);
-    root.replaceChildren(
+    fill(root, 
       el("p", { class: "muted", text: `Signed in as ${me.email}.` }),
       el("div", { class: "card", style: "margin:0 0 14px" }, [
         el("h3", { text: "Saved cart" }),

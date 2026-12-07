@@ -1,5 +1,6 @@
 /* Admin: lists paid orders from the Worker and lets you mark them fulfilled. */
 (function () {
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false));
   const root = document.getElementById("admin");
   if (!root) return;
   const money = (c, cur) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur || "USD" }).format(c / 100);
@@ -7,13 +8,13 @@
 
   async function load() {
     const r = await fetch("/api/admin/orders", { cache: "no-store" });
-    if (r.status === 401) { root.replaceChildren(el("p", {}, [document.createTextNode("Sign in to see orders. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/admin", text: "Sign in" })])); return; }
-    if (r.status === 403) { root.replaceChildren(el("p", { text: "This account is not an admin." })); return; }
-    if (!r.ok) { root.replaceChildren(el("p", { text: "Could not load orders." })); return; }
+    if (r.status === 401) { fill(root, el("p", {}, [document.createTextNode("Sign in to see orders. "), el("a", { class: "btn btn-primary btn-sm", href: "/signin?return_to=/admin", text: "Sign in" })])); return; }
+    if (r.status === 403) { fill(root, el("p", { text: "This account is not an admin." })); return; }
+    if (!r.ok) { fill(root, el("p", { text: "Could not load orders." })); return; }
     const { orders } = await r.json();
-    if (!orders.length) { root.replaceChildren(el("p", { class: "muted", text: "No orders yet. Paid Stripe checkouts appear here once the webhook is set up." })); return; }
+    if (!orders.length) { fill(root, el("p", { class: "muted", text: "No orders yet. Paid Stripe checkouts appear here once the webhook is set up." })); return; }
     const addr = (o) => { const a = o.shipping.address || {}; return [o.shipping.name || o.customer.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(" "), a.country].filter(Boolean).join(", "); };
-    root.replaceChildren(
+    fill(root, 
       el("p", { class: "muted", text: `${orders.length} order${orders.length === 1 ? "" : "s"}, newest first. Refunds and receipts live in the Stripe dashboard.` }),
       el("table", { class: "orders" }, [
         el("thead", {}, [el("tr", {}, ["Date", "Order", "Customer", "Items", "Total", "Fulfilled"].map((h) => el("th", { text: h })))]),
